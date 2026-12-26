@@ -2,17 +2,15 @@
 """LyX → LaTeX → LaMD conversion for the NPA archive.
 
 Notes and slides are converted independently from lectureNotes.lyx and
-lectureSlides.lyx. Each A4 foil is split into two Reveal slides unless it is
-already short. Fidelity checks fail the run if the notes lose more than 10% of
-the LyX word count.
+lectureSlides.lyx. Fidelity checks fail the run if the notes lose more than 10%
+of the LyX word count, or if any foil loses a table, figure, caption, equation
+or its wording.
 """
 
 from __future__ import annotations
 
 import argparse
 import re
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -21,17 +19,15 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
 from emit_lamd import (  # noqa: E402
-    collect_foils,
-    foil_to_slides,
-    normalise_overlay,
-    split_foil_units,
     split_tex_units,
     units_to_notes,
     write_snippet,
 )
+import emit_slides  # noqa: E402
+import figures  # noqa: E402
 from emit_tex import document_to_tex  # noqa: E402
-from fidelity import compare, lamd_stats, lyx_stats, tex_stats, write_report  # noqa: E402
-from lyx14 import parse_file  # noqa: E402
+from fidelity import compare, compare_foils, lamd_stats, lyx_stats, tex_stats, write_report  # noqa: E402
+from lyx14 import Figure, TextRun, parse_file  # noqa: E402
 from mapping import (  # noqa: E402
     EXERCISES,
     LECTURES,
@@ -74,10 +70,13 @@ def split_mg1(body: str) -> tuple[str, str]:
     """ARQ is a section of the M/G/1 chapter; it is its own lecture."""
     import re
 
-    m = re.search(r"^\\section\{Automatic Repeat Request.*$", body, re.M)
+    # The heading is indented when LyX nests it under an unclosed list.
+    m = re.search(r"^[ \t]*\\section\{Automatic Repeat Request.*$", body, re.M)
     if not m:
         return body, ""
-    return body[: m.start()], body[m.start() :]
+    # Markdown would read the leftover indentation as code.
+    arq = "\n".join(line.lstrip() for line in body[m.start() :].splitlines())
+    return body[: m.start()], arq + "\n"
 
 
 def guard_name(prefix: str, lecture_id: str) -> str:
@@ -118,6 +117,10 @@ def lecture_markdown(lecture_id: str, meta: dict) -> str:
     fm.append("---")
     body = [
         "",
+        # LaMD opens every deck with an untitled slide for its own definitions.
+        # Put the abstract there so that it is not blank.
+        f"\\slides{{**In this lecture**\n\n{abstract}\n}}",
+        "",
         f"\\include{{snippets/_npa/generated/notes/{lecture_id}.md}}",
     ]
     for path in PYTHON_INCLUDES.get(lecture_id, []):
@@ -134,8 +137,6 @@ def lecture_markdown(lecture_id: str, meta: dict) -> str:
         body.append("")
     body.extend(
         [
-            "\\thanks",
-            "",
             "\\reading",
             "",
         ]
@@ -146,9 +147,30 @@ def lecture_markdown(lecture_id: str, meta: dict) -> str:
     return "\n".join(fm + body)
 
 
+def _number_tables(blocks, refs) -> dict[str, int]:
+    """Markdown tables carry no \\label, so write "Table 3: " into the caption."""
+    labels: dict[str, int] = {}
+    for block in blocks:
+        number = refs.tables.get(id(block))
+        if number:
+            block.caption.insert(0, TextRun(text=f"Table {number}: "))
+            if block.label:
+                labels[block.label] = number
+        labels |= _number_tables(
+            getattr(block, "nested", None) or getattr(block, "blocks", None) or [], refs
+        )
+    return labels
+
+
 def convert_notes(lyx_path: Path) -> tuple[str, dict[str, str], dict]:
     doc = parse_file(lyx_path)
+    refs = emit_slides.References.from_blocks(doc.blocks)
+    table_numbers = _number_tables(doc.blocks, refs)
     tex = document_to_tex(doc)
+    for label, number in table_numbers.items():
+        tex = tex.replace(f"\\ref{{{label}}}", str(number))
+    # Each lecture ends with LaMD's \\references.
+    tex = re.sub(r"\\bibtex(\[[^\]]*\])?\{[^}]*\}", "", tex)
     (BUILD / "notes.tex").write_text(tex, encoding="utf-8")
     notes_by: dict[str, list[str]] = {}
     for title, chunk in split_by_macro(tex, "chapter"):
@@ -168,61 +190,38 @@ def convert_notes(lyx_path: Path) -> tuple[str, dict[str, str], dict]:
     return tex, joined, lyx_stats(doc)
 
 
-def rasterize_missing_diagrams(markdown: str) -> None:
-    """Ghostscript-rasterize EPS diagrams that generated snippets include."""
-    dest = ROOT / "slides" / "diagrams" / "npa"
-    dest.mkdir(parents=True, exist_ok=True)
-    stems = set(re.findall(r"\\includepng\{\\diagramsDir/npa/([^}]+)\}", markdown))
-    gs = shutil.which("gs")
-    if not gs:
-        print("ghostscript not found; skip rasterizing diagrams")
-        return
-    for stem in sorted(stems):
-        png = dest / f"{stem}.png"
-        if png.exists():
-            continue
-        eps = ROOT / "diagrams" / f"{stem}.eps"
-        if not eps.exists():
-            print(f"missing diagram source for {stem}")
-            continue
-        subprocess.run(
-            [
-                gs,
-                "-dSAFER",
-                "-dBATCH",
-                "-dNOPAUSE",
-                "-dQUIET",
-                "-sDEVICE=png16m",
-                "-r150",
-                f"-sOutputFile={png}",
-                str(eps),
-            ],
-            check=False,
-        )
-
-
-def convert_slides(lyx_path: Path) -> tuple[str, dict[str, str], dict]:
+def convert_slides(
+    lyx_path: Path,
+) -> tuple[str, dict[str, str], dict, list[emit_slides.ConvertedGroup]]:
+    """LaTeX for the FoilTeX rebuild, and LaMD slides straight from the block tree."""
+    (BUILD / "slides.tex").write_text(
+        tex := document_to_tex(parse_file(lyx_path)), encoding="utf-8"
+    )
+    # document_to_tex regroups answers in place, so parse afresh.
     doc = parse_file(lyx_path)
-    tex = document_to_tex(doc)
-    (BUILD / "slides.tex").write_text(tex, encoding="utf-8")
-    foils = collect_foils(split_tex_units(tex))
+    groups = emit_slides.convert(doc.blocks)
     slides_by: dict[str, list[str]] = {}
-    for i, foil in enumerate(foils):
-        overlay = False
-        if i > 0 and normalise_overlay(foils[i - 1].title) == normalise_overlay(foil.title):
-            overlay = True
-        if i + 1 < len(foils) and normalise_overlay(foils[i + 1].title) == normalise_overlay(
-            foil.title
-        ):
-            overlay = True
-        rendered = [
-            foil_to_slides(foil.title, chunk, continued=j > 0, orig_index=foil.index)
-            for j, chunk in enumerate(split_foil_units(foil, overlay=overlay))
-        ]
-        lecture_id = lecture_for_foil(foil.index) or "course-info-practical"
-        slides_by.setdefault(lecture_id, []).append("\n\n".join(p for p in rendered if p))
+    for group in groups:
+        lecture_id = lecture_for_foil(group.foils[-1].index) or "course-info-practical"
+        slides_by.setdefault(lecture_id, []).extend(group.slides)
     joined = {k: "\n\n".join(v) for k, v in slides_by.items()}
-    return tex, joined, lyx_stats(doc)
+    return tex, joined, lyx_stats(doc), groups
+
+
+def render_figures(*lyx_paths: Path, force: bool) -> None:
+    """Figures come first: slide layout depends on their shape."""
+    stems: set[str] = set()
+
+    def visit(blocks) -> None:
+        for block in blocks:
+            if isinstance(block, Figure) and block.panels:
+                stems.add(emit_slides.panel_stem(block))
+            visit(getattr(block, "nested", None) or getattr(block, "blocks", None) or [])
+
+    for path in lyx_paths:
+        visit(parse_file(path).blocks)
+    for stem in figures.rasterize_all(stems, force=force):
+        print(f"no PNG for figure {stem} (needs Ghostscript and diagrams/{stem}.eps)")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -244,19 +243,26 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Convert notes only",
     )
+    parser.add_argument(
+        "--figures",
+        action="store_true",
+        help="Re-render every EPS figure, not only the missing ones",
+    )
     args = parser.parse_args(argv)
     BUILD.mkdir(parents=True, exist_ok=True)
 
     notes_tex, notes_by, notes_lyx = convert_notes(args.notes)
-    slides_tex, slides_by, slides_lyx = ("", {}, {"words": 0, "figures": 0, "warnings": []})
+    slides_tex, slides_by, slides_lyx, groups = (
+        "", {}, {"words": 0, "figures": 0, "warnings": []}, []
+    )
     if not args.skip_slides:
-        slides_tex, slides_by, slides_lyx = convert_slides(args.slides)
+        render_figures(args.notes, args.slides, force=args.figures)
+        slides_tex, slides_by, slides_lyx, groups = convert_slides(args.slides)
 
     write_lecture_files(notes_by, slides_by)
 
     all_notes = "\n\n".join(notes_by.values())
     all_slides = "\n\n".join(slides_by.values())
-    rasterize_missing_diagrams(all_notes + "\n" + all_slides)
     (BUILD / "notes.md").write_text(all_notes, encoding="utf-8")
     (BUILD / "slides.md").write_text(all_slides, encoding="utf-8")
 
@@ -281,6 +287,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 check.name = "slides-" + check.name
             report.checks.append(check)
+        report.checks.extend(compare_foils(groups).checks)
     write_report(report, BUILD / "fidelity.md")
     print(report.markdown())
     print(f"wrote {BUILD}")

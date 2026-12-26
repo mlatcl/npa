@@ -65,6 +65,27 @@ def media_box(path: Path) -> str:
     return f"{float(box.width):.0f}x{float(box.height):.0f}"
 
 
+def layout_faults(path: Path) -> list[str]:
+    """Slides that are blank below the title, or run off the bottom of the page."""
+    from pypdf import PdfReader
+
+    faults: list[str] = []
+    for number, page in enumerate(PdfReader(str(path)).pages, 1):
+        height = float(page.mediabox.height)
+        positions: list[float] = []
+
+        def visit(text, cm, tm, _font, _size):
+            if text.strip():
+                positions.append(cm[5] + tm[5] * cm[3])
+
+        page.extract_text(visitor_text=visit)
+        if any(y < 0 for y in positions):
+            faults.append(f"p{number} overflows")
+        if not any(y < height - 30 for y in positions) and not page.images:
+            faults.append(f"p{number} blank")
+    return faults
+
+
 def find_pdf(kind: str, lecture_id: str, extra_dirs: list[Path]) -> Path | None:
     """kind is 'notes' or 'slides'."""
     patterns = [f"*{lecture_id}.{kind}.pdf", f"*{lecture_id}*.{kind}.pdf"]
@@ -112,6 +133,7 @@ def split_old_notes(text: str) -> dict[str, str]:
 def parse_foil_titles(tex: str) -> list[tuple[int, str, str]]:
     """Return (1-based index, lecture_id, title) for each \\foilhead."""
     titles: list[tuple[int, str, str]] = []
+    tex = re.sub(r"\\foilhead\[[^\]]*\]", r"\\foilhead", tex)
     needle = "\\foilhead{"
     i = 0
     index = 0
@@ -271,8 +293,8 @@ def main() -> int:
         "Slides pass at that floor versus OCR of `lectureSlides.pdf`, or when at least",
         "75% of original foil titles appear in the reconstructed Beamer PDF (FoilTeX math OCR is lossy).",
         "",
-        "| Lecture | Notes pp | Slides pp | Notes | Slides | Slide recall | Foil titles | Result |",
-        "|---|---:|---:|---:|---:|---:|---|---|",
+        "| Lecture | Notes pp | Slides pp | Notes | Slides | Slide recall | Foil titles | Layout | Result |",
+        "|---|---:|---:|---:|---:|---:|---|---|---|",
     ]
 
     rows: list[dict] = []
@@ -303,8 +325,10 @@ def main() -> int:
         title_ok = heading_present(meta["title"], notes_text + "\n" + slides_text)
         slides_content_ok = slides_overlap >= WORD_FLOOR or foil_ratio >= 0.75
 
+        layout = layout_faults(slides_pdf) if slides_pdf else []
         passed = (
             notes_ok
+            and not layout
             and slides_ok
             and title_ok
             and notes_overlap >= WORD_FLOOR
@@ -326,11 +350,12 @@ def main() -> int:
                 "foil_hits": foil_hits,
                 "foil_total": foil_total,
                 "title_ok": title_ok,
+                "layout_faults": layout,
                 "passed": passed,
             }
         )
         lines.append(
-            "| {id} | {np} | {sp} | {no:.0%} | {so:.0%} | {sr:.0%} | {fh}/{ft} | {res} |".format(
+            "| {id} | {np} | {sp} | {no:.0%} | {so:.0%} | {sr:.0%} | {fh}/{ft} | {lay} | {res} |".format(
                 id=lecture_id,
                 np=notes_pages,
                 sp=slides_pages,
@@ -339,6 +364,7 @@ def main() -> int:
                 sr=slides_recall,
                 fh=foil_hits,
                 ft=foil_total,
+                lay=", ".join(layout) or "ok",
                 res="pass" if passed else "fail",
             )
         )

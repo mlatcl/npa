@@ -29,8 +29,8 @@ def test_parse_slides_foils():
     assert len(foils) == 243, len(foils)
 
 
-def test_expand_answers_and_slides_stay_off_notes():
-    from emit_lamd import polish_notes, units_to_slides, split_tex_units
+def test_expand_answers():
+    from emit_lamd import polish_notes
 
     raw = r"""
 \notes{1. Nightclub. \answer{
@@ -50,14 +50,6 @@ def test_expand_answers_and_slides_stay_off_notes():
     assert r"\}{0}" not in out2, out2
     assert "Because" in out2
 
-    from emit_tex import document_to_tex
-
-    doc = parse_file(ROOT / "lectureSlides.lyx")
-    md = units_to_slides(split_tex_units(document_to_tex(doc)))
-    assert "<!-- original A4 foil" not in md
-    if r"\figure{" in md:
-        assert r"\slides{\figure{" in md.replace("\n", "")
-
 
 def test_mapping():
     assert lecture_for_chapter("Little's Formula") == "littles-formula"
@@ -68,17 +60,112 @@ def test_mapping():
     assert lecture_for_foil(243) == "aloha"
 
 
-def test_collect_foils_from_tex():
-    from emit_tex import document_to_tex
-    from emit_lamd import collect_foils, split_tex_units, units_to_slides
+_GROUPS = []
 
-    doc = parse_file(ROOT / "lectureSlides.lyx")
-    tex = document_to_tex(doc)
-    foils = collect_foils(split_tex_units(tex))
-    assert len(foils) == 243, len(foils)
-    md = units_to_slides(split_tex_units(tex))
-    n_new = md.count("\\newslide{")
-    assert n_new >= 243, n_new
+
+def _slides():
+    """The converted deck, once per run."""
+    import emit_slides
+
+    if not _GROUPS:
+        _GROUPS.extend(emit_slides.convert(parse_file(ROOT / "lectureSlides.lyx").blocks))
+    return _GROUPS
+
+
+def _foil(index: int) -> str:
+    return "\n\n".join(
+        next(g for g in _slides() if any(f.index == index for f in g.foils)).slides
+    )
+
+
+def test_every_foil_reaches_the_slides():
+    from fidelity import compare_foils
+
+    indices = [f.index for g in _slides() for f in g.foils]
+    assert indices == list(range(1, 243)), indices  # foil 243 is \\references
+    report = compare_foils(_slides())
+    assert report.ok, report.markdown()
+
+
+def test_foil_check_notices_losses():
+    from copy import deepcopy
+    from fidelity import foil_losses, slide_faults
+
+    def damaged(index: int, old: str, new: str):
+        group = deepcopy(next(g for g in _slides() if g.foils[0].index == index))
+        assert any(old in s for s in group.slides), old
+        group.slides = [s.replace(old, new) for s in group.slides]
+        return group
+
+    assert foil_losses(damaged(16, "423", ""))  # table cell
+    assert foil_losses(damaged(33, "A Gaussian PDF representing", ""))  # caption
+    assert foil_losses(damaged(139, r"k\geq m", ""))  # equation
+    assert foil_losses(damaged(93, "rho_half_100_arrivals", ""))  # figure
+    blank = damaged(16, "423", "")
+    blank.slides.append("\\newslide{Examples (continued)}")
+    assert "blank slide" in slide_faults(blank)
+
+
+def test_tables_and_panels_survive():
+    assert "| A | 423 | 1 | 215 |" in _foil(16)
+    assert "Table 1: Average times" in _foil(16)
+    # Rows the author wrapped by hand are joined.
+    assert "| Joint Probability |" in _foil(17)
+    for name in ("rho_half_100_arrivals", "rho_half_1000_arrivals", "rho_point95_100_arrivals"):
+        assert name in _foil(93), name
+    assert "littlesFormula" in _foil(99)
+
+
+def test_erlang_loss_birth_rate():
+    slide = _foil(139)
+    assert r"\lambda & k=0,1,\dots,m-1" in slide
+    assert "And death rate" in slide
+
+
+def test_numbers_match_the_2006_deck():
+    assert "Figure\u00a035 shows a simple five node network" in _foil(206)
+    assert "Figure 38: Throughput for slotted ALOHA" in _foil(241)
+    assert r"\qquad(4)" in _foil(77) and "the series in (4)" in _foil(78)
+    assert r"\qquad(10)" in _foil(236)
+
+
+def test_slide_markdown_structure():
+    nested = _foil(11)
+    assert "\n    *   **Virtual\u00a0Circuit\u00a0Routing** A fixed path" in nested
+    assert "(a) Draw a state diagram" in _foil(146)
+    assert "‘first in, first out’^1^ (FIFO)" in _foil(14)
+    assert "Siméon Denis Poisson" in _foil(29)
+    # One slide per step, each ending on the step just reached.
+    steps = next(g for g in _slides() if g.foils[0].index == 81)
+    assert len(steps.slides) == len(steps.foils) == 7
+    assert r"\frac{\lambda}{\mu-\lambda}" in steps.slides[-1]
+    text = "\n".join(s for g in _slides() for s in g.slides)
+    # LaMD's PDF route turns 100% into a tenth of the width.
+    widths = {int(w) for w in re.findall(r"\{(\d+)%\}\}", text)}
+    assert widths and max(widths) < 100 and min(widths) >= 10, widths
+
+
+def test_answer_opened_in_an_item_closes_there():
+    from emit_tex import document_to_tex
+
+    tex = document_to_tex(parse_file(ROOT / "lectureNotes.lyx"))
+    littles = tex[tex.index("provide a graphical proof") : tex.index(r"\chapter{Other Markov Queues}")]
+    assert "First we sketch two curves" in littles
+    assert "littlesFormula" in littles
+    assert littles.count(r"\begin{answer}") == littles.count(r"\end{answer}") == 2
+    # Later chapters are no longer nested inside that answer.
+    assert "\n\\section{Automatic Repeat Request" in tex
+
+
+def test_notes_figures_and_arq():
+    from emit_lamd import polish_notes
+    from run import split_mg1
+
+    figure = r"\figure{\includepng{x}{80%}}{A caption}{cap:x}"
+    assert polish_notes(f"\\notes{{Before}}\n\n{figure}").count("\\notes{" + figure + "}") == 1
+    main, arq = split_mg1("Intro\n    \\section{Automatic Repeat Request (ARQ) System.}\n    Text\n")
+    assert main == "Intro\n"
+    assert arq.startswith("\\section{Automatic") and "\nText" in arq
 
 
 def test_foils_preamble_is_portrait_letter():
@@ -178,7 +265,7 @@ def test_overlay_foilheads_keep_their_bodies():
 
 
 def test_speaker_notes_and_answers():
-    from emit_lamd import collect_foils, split_tex_units, units_to_notes, units_to_slides
+    from emit_lamd import split_tex_units, units_to_notes
     from emit_tex import document_to_tex
     from lyx14 import group_answers, parse_file
 
@@ -194,26 +281,14 @@ def test_speaker_notes_and_answers():
     tex = document_to_tex(slides)
     assert r"\newenvironment{lyxnote}{\setbox0\vbox\bgroup}{\egroup}" in tex
     assert r"\begin{lyxnote}" in tex
-    foils = collect_foils(split_tex_units(tex))
-    inter = next(f for f in foils if f.title == "Interarrival Distribution")
-    assert any(u.kind.startswith("env:lyxnote") for u in inter.units), [u.kind for u in inter.units]
-
-    md = units_to_slides(split_tex_units(tex))
-    chunks = [
-        p
-        for p in md.split(r"\newslide{")
-        if p.startswith("Interarrival Distribution")
-    ]
-    chunk = r"\newslide{" + r"\newslide{".join(chunks)
+    chunk = _foil(50)
     assert r"\speakernotes{" in chunk
     assert "Firstly we define the number of arrivals" in chunk
-    slides_body = re.sub(r"\\speakernotes\{.*\}", "", chunk, flags=re.S)
+    slides_body = re.sub(r"\\speakernotes\{.*?\n\}", "", chunk, flags=re.S)
     assert "Firstly we define the number of arrivals" not in slides_body
 
-    nightclub = "\n".join(
-        p for p in md.split(r"\newslide{") if p.startswith("The Formula")
-    )
-    assert "waiting time is given by Little's formula" in nightclub
+    nightclub = _foil(97)
+    assert "waiting time is given by Little’s formula" in nightclub
     assert r"}{6}" not in nightclub
 
     vs = [b.vspace for b in _all_answers(group_answers(slides.blocks))]
@@ -382,31 +457,7 @@ def test_inject_ensuremath_skips_display_math():
 
 
 if __name__ == "__main__":
-    test_expand_answers_and_slides_stay_off_notes()
-    print("notes polish ok")
-    test_mapping()
-    print("mapping ok")
-    test_parse_notes_chapters()
-    print("notes chapters ok")
-    test_parse_slides_foils()
-    print("slides foils ok")
-    test_collect_foils_from_tex()
-    print("collect foils ok")
-    test_foils_preamble_is_portrait_letter()
-    print("foils preamble ok")
-    test_pdf_sanitize_strips_figure_chrome_and_math()
-    print("pdf sanitize ok")
-    test_overlay_foilheads_keep_their_bodies()
-    print("overlay bodies ok")
-    test_speaker_notes_and_answers()
-    print("speaker notes and answers ok")
-    test_escape_bare_ampersands()
-    print("ampersands ok")
-    test_poisson_answers_keep_aligned_math()
-    print("poisson answers ok")
-    test_isolate_display_math_for_pandoc()
-    print("display math isolate ok")
-    test_empty_includegraphics_not_emitted()
-    print("empty includegraphics ok")
-    test_inject_ensuremath_skips_display_math()
-    print("ensuremath display skip ok")
+    for name, test in list(globals().items()):
+        if name.startswith("test_"):
+            test()
+            print(f"{name[5:].replace('_', ' ')} ok")

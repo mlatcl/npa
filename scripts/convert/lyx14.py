@@ -7,7 +7,8 @@ Unknown insets are kept as raw text so conversion cannot silently drop them.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+import unicodedata
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Iterator
 
@@ -80,6 +81,8 @@ class Paragraph:
 class Heading:
     layout: str
     runs: list[Run] = field(default_factory=list)
+    # Lifted out of a LyX Note, so absent from the 2006 student PDF.
+    from_note: bool = False
 
 
 @dataclass
@@ -88,11 +91,21 @@ class Figure:
     width: str | None
     caption: list[Run]
     label: str | None = None
+    # Further images in the same float (side-by-side panels).
+    more: list[Graphics] = field(default_factory=list)
+
+    @property
+    def panels(self) -> list[Graphics]:
+        first = [Graphics(filename=self.filename, width=self.width)] if self.filename else []
+        return first + self.more
 
 
 @dataclass
 class Table:
     rows: list[list[list[Run]]]
+    caption: list[Run] = field(default_factory=list)
+    label: str | None = None
+    header: bool = True
 
 
 @dataclass
@@ -109,6 +122,8 @@ class Note:
 @dataclass
 class Footnote:
     blocks: list["Block"]
+    # Number of runs that precede the mark in the enclosing paragraph.
+    at_run: int | None = None
 
 
 Block = Paragraph | Heading | Figure | Table | Answer | Note | Footnote | Formula
@@ -161,6 +176,19 @@ def _join_lyx_text(parts: list[str]) -> str:
         else:
             out += " " + part
     return out
+
+
+# LyX 1.4 writes an accented letter as "Sim\\i \\'{e}", then breaks the line.
+_LYX_ACCENTS = {"'": "\u0301", "`": "\u0300", "^": "\u0302", '"': "\u0308", "~": "\u0303"}
+
+
+_ACCENT_RE = re.compile(r"\\i\s+\\(['`^\"~])\{([A-Za-z])\}\s?")
+
+
+def _decode_accents(line: str) -> str:
+    return _ACCENT_RE.sub(
+        lambda m: unicodedata.normalize("NFC", m.group(2) + _LYX_ACCENTS[m.group(1)]), line
+    )
 
 
 def _apply_inset_space(text: str) -> str:
@@ -251,6 +279,10 @@ def promote_structural_headings(blocks: list[Block]) -> list[Block]:
         elif isinstance(block, (Answer, Note, Footnote)):
             inner = promote_structural_headings(block.blocks)
             kept, lifted = _split_at_foilheads(inner)
+            if isinstance(block, Note):
+                for child in lifted:
+                    if _is_foil_heading(child):
+                        child.from_note = True
             block.blocks = kept
             out.append(block)
             out.extend(lifted)
@@ -334,11 +366,14 @@ def parse_layout_body(cur: Cursor, warnings: list[str]) -> tuple[list[Run], list
             if extra:
                 runs.extend(extra)
             else:
+                if isinstance(inset, Footnote):
+                    inset.at_run = len(runs)
                 nested.extend(_blocks_from_inset(inset, warnings))
             continue
         cur.next()
         if line is None:
             break
+        line = _decode_accents(line)
         stripped = line.strip()
         if stripped == "\\emph on":
             flush_text()
@@ -488,67 +523,112 @@ def _parse_ert(cur: Cursor, warnings: list[str]) -> Command:
     return Command(raw="".join(chunks).strip())
 
 
-def _parse_float(cur: Cursor, kind: str, warnings: list[str]) -> Figure | Table | Unhandled:
-    inner = _parse_inset_blocks(cur, warnings)
-    filename = ""
-    width = None
+def _is_answer_marker(run: Run) -> bool:
+    """ERT \\answer{ / }{n} pairs that only hid a caption from the student handout."""
+    return isinstance(run, Command) and bool(
+        re.fullmatch(r"\\answer\{|\\?\}\{\d+\}", run.raw.strip())
+    )
+
+
+def _parse_float(cur: Cursor, kind: str, warnings: list[str]) -> Figure | Table:
+    """A float holds images or a tabular, plus a caption and usually a label.
+
+    LyX nests the tabular inside an aligned paragraph and puts side-by-side
+    panels in one paragraph, so walk the whole inset rather than its top level.
+    """
+    images: list[Graphics] = []
+    tables: list[Table] = []
     caption: list[Run] = []
-    label = None
-    for block in inner:
-        if isinstance(block, Paragraph):
-            for run in block.runs:
-                if isinstance(run, Graphics):
-                    filename = run.filename
-                    width = run.width
-                elif isinstance(run, Command) and run.raw.startswith("\\label"):
-                    label = run.raw[len("\\label") :].strip().strip("{}")
-                else:
-                    caption.append(run)
-            for nested in block.nested:
-                if isinstance(nested, Paragraph):
-                    caption.extend(nested.runs)
-        elif isinstance(block, Figure):
-            return block
-        elif isinstance(block, Table):
-            return block
-    if "table" in kind.lower() and not filename:
-        return Table(rows=[])
-    return Figure(filename=filename, width=width, caption=caption, label=label)
+    label: str | None = None
+
+    def visit(blocks: list[Block]) -> None:
+        nonlocal label
+        for block in blocks:
+            if isinstance(block, Table):
+                tables.append(block)
+            elif isinstance(block, Figure):
+                images.extend(block.panels)
+                caption.extend(block.caption)
+                label = label or block.label
+            elif isinstance(block, Paragraph):
+                for run in block.runs:
+                    if isinstance(run, Graphics):
+                        images.append(run)
+                    elif isinstance(run, Command) and run.raw.startswith("\\label"):
+                        label = run.raw[len("\\label") :].strip().strip("{}")
+                    elif not _is_answer_marker(run):
+                        caption.append(run)
+                visit(block.nested)
+            elif isinstance(block, (Answer, Note, Footnote)):
+                visit(block.blocks)
+
+    visit(_parse_inset_blocks(cur, warnings))
+    if not plain_text(caption).strip():
+        caption = []
+    if tables and not images:
+        if len(tables) > 1:
+            warnings.append(f"float with {len(tables)} tables: only the first is kept")
+        return replace(tables[0], caption=caption, label=label)
+    if not images and "table" in kind.lower():
+        warnings.append("table float without a tabular")
+    first = images[0] if images else Graphics(filename="")
+    return Figure(
+        filename=first.filename,
+        width=first.width,
+        caption=caption,
+        label=label,
+        more=images[1:],
+    )
 
 
 def _parse_tabular(cur: Cursor, warnings: list[str]) -> Table:
     rows: list[list[list[Run]]] = []
-    current_row: list[list[Run]] = []
+    ruled: list[bool] = []  # row starts below a rule
+    header = False
     while cur.peek() is not None and cur.peek() != "\\end_inset":
         line = cur.peek() or ""
         if line.startswith("\\begin_inset Text"):
             inner = parse_inset(cur, warnings)
             cell_runs: list[Run] = []
-            if isinstance(inner, list):
-                for block in inner:
-                    if isinstance(block, Paragraph):
-                        cell_runs.extend(block.runs)
-                    elif isinstance(block, Heading):
-                        cell_runs.extend(block.runs)
-            elif isinstance(inner, Paragraph):
-                cell_runs.extend(inner.runs)
-            else:
-                extra = _runs_from_inset(inner, warnings)
-                cell_runs.extend(extra)
-            current_row.append(cell_runs)
+            for block in inner if isinstance(inner, list) else [inner]:
+                if isinstance(block, (Paragraph, Heading)):
+                    cell_runs.extend(block.runs)
+            if not rows:
+                rows.append([])
+                ruled.append(True)
+            rows[-1].append(cell_runs)
             continue
         cur.next()
-        if "<row" in line and current_row:
-            rows.append(current_row)
-            current_row = []
-        if line.strip() == "</row>" and current_row:
-            rows.append(current_row)
-            current_row = []
-    if current_row:
-        rows.append(current_row)
+        if line.startswith("<row"):
+            rows.append([])
+            ruled.append('topline="true"' in line)
+            header = header or "line=\"true\"" in line
     if cur.peek() == "\\end_inset":
         cur.next()
-    return Table(rows=rows)
+    keep = [i for i, row in enumerate(rows) if row]
+    return Table(
+        rows=_join_wrapped_rows([rows[i] for i in keep], [ruled[i] for i in keep]),
+        header=header,
+    )
+
+
+def _join_wrapped_rows(rows: list[list[list[Run]]], ruled: list[bool]) -> list[list[list[Run]]]:
+    """Join a cell wrapped by hand over two rows ("Joint" / "Probability").
+
+    Only when the table rules off its rows; most tables have no rules at all.
+    """
+    if sum(ruled) < 3 or all(ruled):
+        return rows
+    out: list[list[list[Run]]] = []
+    for row, starts in zip(rows, ruled):
+        if starts or not out or len(row) != len(out[-1]):
+            out.append(row)
+            continue
+        for cell, extra in zip(out[-1], row):
+            if cell and extra:
+                cell.append(TextRun(text=" "))
+            cell.extend(extra)
+    return out
 
 
 def _runs_from_inset(inset, warnings: list[str]) -> list[Run]:
@@ -580,9 +660,10 @@ def iter_runs(blocks: list[Block]) -> Iterator[Run]:
             if isinstance(block, Paragraph):
                 yield from iter_runs(block.nested)
         elif isinstance(block, Figure):
-            yield Graphics(filename=block.filename, width=block.width)
+            yield from block.panels
             yield from block.caption
         elif isinstance(block, Table):
+            yield from block.caption
             for row in block.rows:
                 for cell in row:
                     yield from cell
@@ -612,6 +693,25 @@ def _text_paragraph(text: str) -> Paragraph:
     return Paragraph(layout="Standard", runs=[TextRun(text=text)])
 
 
+def _lower_answer_opener(block: Block) -> None:
+    """Move an \\answer{ that ends an item's text down to the level of its close.
+
+    Otherwise the answer finds no close among its siblings, swallows the rest of
+    the document, and loses the item's own nested paragraphs.
+    """
+    if not isinstance(block, Paragraph) or not block.nested:
+        return
+    at = next(
+        (i for i, r in enumerate(block.runs) if isinstance(r, Command) and r.raw.startswith(r"\answer{")),
+        None,
+    )
+    if at is None or any(_parse_answer_close(Paragraph("Standard", [r])) for r in block.runs[at:]):
+        return
+    if any(_parse_answer_close(b) for b in block.nested):
+        block.nested.insert(0, Paragraph("Standard", block.runs[at:]))
+        del block.runs[at:]
+
+
 def group_answers(blocks: list[Block]) -> list[Block]:
     """Turn split ERT \\answer{ ... }{n} pairs into Answer blocks.
 
@@ -623,6 +723,7 @@ def group_answers(blocks: list[Block]) -> list[Block]:
     i = 0
     while i < len(blocks):
         block = blocks[i]
+        _lower_answer_opener(block)
         parsed = _parse_answer_paragraph(block)
         if parsed is not None:
             kind, prefix, body, vspace, leftover = parsed
@@ -677,6 +778,8 @@ def _parse_answer_paragraph(block: Block) -> tuple[str, str, str, str, str] | No
     i = len("\\answer{")
     depth = 1
     for j, ch in enumerate(text[i:], i):
+        if ch in "{}" and text[j - 1] == "\\" and text[j + 1 : j + 2] != "{":
+            continue  # \\left\{ is a printed brace; "\}{4}" is LyX closing the answer
         if ch == "{":
             depth += 1
         elif ch == "}":

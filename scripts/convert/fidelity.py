@@ -6,7 +6,16 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from lyx14 import Document, Figure, Formula, Graphics, iter_runs, plain_text
+from lyx14 import (
+    Document,
+    Figure,
+    Formula,
+    Graphics,
+    Table,
+    TextRun,
+    iter_runs,
+    plain_text,
+)
 
 
 WORD_RE = re.compile(r"[A-Za-z0-9]+")
@@ -21,8 +30,6 @@ def word_count(text: str) -> int:
 
 
 def lyx_stats(doc: Document) -> dict:
-    from lyx14 import TextRun
-
     text_parts: list[str] = []
     figures = 0
     equations = 0
@@ -149,6 +156,101 @@ def compare(
         )
     else:
         report.add("unhandled-insets", True, "no unhandled insets")
+    return report
+
+
+# Totals hide a lost table behind a repeated word, so slides are also compared
+# foil by foil with the LyX tree they came from.
+FOIL_WORD_FLOOR = 0.97
+LEFTOVERS = {
+    "undefined reference": re.compile(r"\?\?|\\ref\{|⟦"),
+    "LyX answer marker": re.compile(r"\\answer|^[ \t]*\\?\}\{\d+\}[ \t]*$|\\begin\{answer", re.M),
+    "empty bullet": re.compile(r"^[ \t]*(\*|\d+\.|\([a-z]\))[ \t]*$", re.M),
+    "raw list or table": re.compile(r"\\item\b|\\begin\{(itemize|enumerate|tabular|eqnarray)"),
+    "bullet inside text": re.compile(r"\S \* [A-Z$]"),
+}
+
+
+def _maths_key(tex: str) -> str:
+    tex = re.sub(r"\\label\{[^}]*\}|\\nonumber|\\qquad\(\d+\)", "", tex)
+    tex = tex.replace(r"\lbrace", r"\{").replace(r"\rbrace", r"\}")
+    return re.sub(r"\\,|[&\s]", "", tex)
+
+
+def _source_rows(tex: str) -> list[str]:
+    """The lines of a LyX display, without the blank ones used as spacers."""
+    body = re.sub(r"\\(begin|end)\{(equation|eqnarray)\*?\}|^\s*\\\[|\\\]\s*$", "", tex)
+    if "eqnarray" not in tex:
+        return [body]
+    return [row for row in re.split(r"\\\\", body) if row.strip()]
+
+
+def foil_losses(group) -> list[str]:
+    """What a foil (or overlay sequence) had in LyX that its slides lack."""
+    slides = "\n\n".join(group.slides)
+    maths = _maths_key(slides)
+    have = set(words(re.sub(r"\\[A-Za-z]+", " ", slides)))
+    lost: list[str] = []
+    wanted: list[str] = []
+
+    def runs(items) -> None:
+        for run in items:
+            if isinstance(run, Formula) and not run.tex.strip().startswith("$"):
+                for row in _source_rows(run.tex):
+                    if _maths_key(row) not in maths:
+                        lost.append(f"equation {row.strip()[:40]!r}")
+            elif isinstance(run, TextRun):
+                wanted.extend(words(run.text))
+
+    def visit(blocks) -> None:
+        for block in blocks:
+            if isinstance(block, Figure):
+                for panel in block.panels:
+                    if Path(panel.filename).stem not in slides:
+                        lost.append(f"figure {Path(panel.filename).stem}")
+            if isinstance(block, (Figure, Table)) and block.caption:
+                caption = words(plain_text([r for r in block.caption if isinstance(r, TextRun)]))
+                if not set(caption) <= have:
+                    lost.append(f"caption {' '.join(caption[:6])!r}")
+            if isinstance(block, Table):
+                if not block.rows:
+                    lost.append("table with no rows in the parse")
+                for row in block.rows:
+                    for cell in row:
+                        runs(cell)
+                        if not set(words(plain_text([r for r in cell if isinstance(r, TextRun)]))) <= have:
+                            lost.append(f"table cell {plain_text(cell)[:30]!r}")
+            runs(getattr(block, "runs", []))
+            visit(getattr(block, "nested", None) or getattr(block, "blocks", None) or [])
+
+    for foil in group.foils:
+        visit(foil.blocks)
+    missing = [w for w in wanted if w not in have]
+    if wanted and len(missing) / len(wanted) > 1 - FOIL_WORD_FLOOR:
+        lost.append(f"words {sorted(set(missing))[:8]}")
+    return lost
+
+
+def slide_faults(group) -> list[str]:
+    faults = []
+    for slide in group.slides:
+        visible = slide.split("\\speakernotes{")[0]
+        body = re.sub(r"\\newslide\{[^\n]*\}|\\slides\{|[{}\s]", "", visible)
+        if not body:
+            faults.append("blank slide")
+        faults.extend(name for name, pattern in LEFTOVERS.items() if pattern.search(slide))
+    return faults
+
+
+def compare_foils(groups) -> Report:
+    report = Report()
+    for name, check in (("slides-foil-content", foil_losses), ("slides-foil-faults", slide_faults)):
+        found = []
+        for group in groups:
+            for problem in check(group):
+                found.append(f"foil {group.foils[-1].index} ({group.foils[-1].title}): {problem}")
+        n = sum(len(g.foils) for g in groups)
+        report.add(name, not found, "; ".join(found) if found else f"{n} foils checked")
     return report
 
 

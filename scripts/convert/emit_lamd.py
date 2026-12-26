@@ -1,8 +1,6 @@
-"""Convert the generated conversion LaTeX into LaMD notes and slides.
+"""Convert the generated conversion LaTeX into LaMD notes.
 
-Notes and slides are emitted as separate snippet files. Each original A4 foil
-becomes two Reveal slides unless it is already short or is one frame of a
-same-title overlay sequence.
+Slides do not come through here: emit_slides.py works from the LyX block tree.
 """
 
 from __future__ import annotations
@@ -76,9 +74,13 @@ def strip_tex(text: str) -> str:
 
 def latex_inline_to_md(text: str) -> str:
     """Keep math; turn a few text macros into markdown."""
-    text = re.sub(r"\\emph\{([^{}]*)\}", lambda m: f"*{m.group(1).strip()}*", text)
-    text = re.sub(r"\\textbf\{([^{}]*)\}", lambda m: f"**{m.group(1).strip()}**", text)
-    text = re.sub(r"\\textit\{([^{}]*)\}", lambda m: f"*{m.group(1).strip()}*", text)
+    for macro, mark in (("emph", "*"), ("textbf", "**"), ("textit", "*")):
+        # LyX often emphasises the space next to a word; keep it, but outside.
+        text = re.sub(
+            rf"\\{macro}\{{(\s*)([^{{}}]*?)(\s*)\}}",
+            lambda m: f"{m.group(1)}{mark}{m.group(2)}{mark}{m.group(3)}" if m.group(2) else m.group(1),
+            text,
+        )
     text = re.sub(r"\\citeauthor\{([^}]+)\}", r"[@\1]", text)
     text = re.sub(r"\\citet\{([^}]+)\}", r"[@\1]", text)
     text = re.sub(r"\\citep(?:\[[^\]]*\])?\{([^}]+)\}", r"[@\1]", text)
@@ -406,6 +408,8 @@ def prepare_tex_body(text: str) -> str:
     text = inject_ensuremath(text)
     text = isolate_display_math(text)
     text = text.replace(r"\ensuremath{\lambda\}", r"\ensuremath{\lambda}")
+    # A lone \{ upsets the brace count that closes the enclosing macro.
+    text = text.replace(r"\left\{", r"\left\lbrace").replace(r"\right\}", r"\right\rbrace")
     text = re.sub(
         r"\\ensuremath\{\\frac\{([^{}]+)\}\{([^{}]+)\}\\\}",
         r"\\ensuremath{\\frac{\1}{\2}}",
@@ -803,6 +807,12 @@ def _answer_slot(body: str, vspace: str = "0") -> str:
 
 
 def _answer_to_notes(inner: str, vspace: str = "0") -> str:
+    inner = re.sub(
+        r"\\begin\{figure\}.*?\\end\{figure\}",
+        lambda m: "\n\n" + figure_from_tex(m.group()) + "\n\n",
+        inner,
+        flags=re.S,
+    )
     inner = strip_figure_chrome(strip_answer_macros(inner)).strip()
     if not inner:
         return ""
@@ -870,9 +880,10 @@ def _cmd_arg(text: str, cmd: str) -> str:
 
 
 def figure_from_tex(body: str) -> str:
-    gm = GRAPHICS_RE.search(body)
-    filename = gm.group(2) if gm else "unknown"
-    width = _width_frac_from_opts(gm.group(1) if gm else None)
+    images = list(GRAPHICS_RE.finditer(body))
+    filename = "-with-".join(stem_of(gm.group(2)) for gm in images) or "unknown"
+    fractions = [float(_width_frac_from_opts(gm.group(1)) or 1) for gm in images]
+    width = f"{min(1.0, sum(fractions) or 1):.2f}"
     caption = _cmd_arg(body, "caption")
     caption = re.sub(r"\\answer\{.*?\}(?:\{\d+\})?", "", caption)
     caption = caption.replace(r"\}", "").strip()
@@ -917,7 +928,8 @@ def itemize_to_md(body: str, kind: str) -> str:
         n += 1
         desc = re.match(r"\[([^\]]+)\]\s*(.*)", item, re.S)
         if desc:
-            out.append(f"* **{desc.group(1)}** {latex_inline_to_md(desc.group(2))}")
+            term = desc.group(1).strip("{}").replace("~", " ")
+            out.append(f"* **{term}** {latex_inline_to_md(desc.group(2))}")
         elif kind == "enumerate":
             out.append(f"{n}. {latex_inline_to_md(item)}")
         else:
@@ -931,7 +943,8 @@ def tabular_to_md(body: str) -> str:
         if "&" not in line:
             continue
         line = line.replace("\\\\", "").strip()
-        cells = [latex_inline_to_md(c) for c in line.split("&")]
+        # Markdown reads a TeX opening quote as the start of code.
+        cells = [re.sub(r"`([^`']*)'", r"‘\1’", latex_inline_to_md(c)) for c in line.split("&")]
         rows.append(cells)
     if not rows:
         return ""
@@ -1165,6 +1178,9 @@ def polish_notes(text: str) -> str:
     text = expand_bracket_answers(text)
     text = pythonise_matlab(text)
     text = re.sub(r"\\notes\{#{2,4} Answer\}\n?", "", text)
+    # The slot already says it is an answer; LaMD prints the star of \\subsection*.
+    text = re.sub(r"\\(?:sub)*section\*\{Answer\}\s*", "", text)
+    text = re.sub(r"\\end\{answer\}", "", text)
     text = re.sub(r"\\subsubsection\*?\{Answer\}\n?", "", text)
     text = re.sub(r"\\notes\{\\subsubsection\{Answer\}\}\n?", "", text)
     text = re.sub(r"^\s*\d+\}\}\s*$", "", text, flags=re.M)
@@ -1175,17 +1191,47 @@ def polish_notes(text: str) -> str:
     )
     text = re.sub(r"\\notes\{\{+", r"\\notes{", text)
     text = re.sub(r"\\notes\{\s*\}", "", text)
-    text = lift_figures_from_notes(text)
-    return text
+    return keep_figures_in_notes(clamp_indents(text))
 
 
-def lift_figures_from_notes(text: str) -> str:
-    """\\figure must sit outside \\notes so GPP expands it as a float."""
-    prev = None
-    while prev != text:
-        prev = text
-        text = _lift_figures_once(text)
-    return text
+def clamp_indents(text: str) -> str:
+    """Drop indentation left over from the LaTeX, which Markdown reads as code."""
+    out: list[str] = []
+    in_list = False
+    for line in text.splitlines():
+        if line.startswith("\\"):
+            in_list = False
+        if re.match(r"(?:\\notes\{)?\s*(?:\*|\d+\.) ", line):
+            in_list = True
+        stripped = line.lstrip()
+        if len(line) - len(stripped) >= 4:
+            line = ("   " if in_list else "") + stripped
+        out.append(line)
+    return "\n".join(out)
+
+
+def keep_figures_in_notes(text: str) -> str:
+    """Wrap each standalone \\figure in \\notes{...}.
+
+    A bare \\figure is typeset in every format, so the notes figures used to
+    pile up on the slide after the title.
+    """
+    out: list[str] = []
+    i = 0
+    while (k := text.find(r"\figure{", i)) >= 0:
+        end = _figure_end(text, k)
+        figure = text[k:end]
+        if not _inside_notes(text[:k]):
+            figure = "\\notes{" + figure + "}"
+        out.append(text[i:k] + figure)
+        i = end
+    return "".join(out) + text[i:]
+
+
+def _inside_notes(prefix: str) -> bool:
+    start = prefix.rfind("\\notes{")
+    rest = prefix[start + len("\\notes") :]
+    return start >= 0 and rest.count("{") > rest.count("}")
 
 
 def _figure_end(text: str, k: int) -> int:
@@ -1198,285 +1244,10 @@ def _figure_end(text: str, k: int) -> int:
     return i
 
 
-def _lift_figures_once(text: str) -> str:
-    token = "\\notes{"
-    out: list[str] = []
-    i = 0
-    while True:
-        k = text.find(r"\figure{", i)
-        if k < 0:
-            out.append(text[i:])
-            break
-        prefix = text[i:k]
-        last_notes = prefix.rfind(token)
-        unclosed = False
-        if last_notes >= 0:
-            rest = prefix[last_notes + len(token) - 1 :]
-            depth = 0
-            for ch in rest:
-                if ch == "{":
-                    depth += 1
-                elif ch == "}":
-                    depth -= 1
-            unclosed = depth > 0
-        if unclosed:
-            out.append(prefix)
-            out.append("}\n\n")
-            end = _figure_end(text, k)
-            out.append(text[k:end].strip())
-            out.append("\n\n\\notes{")
-            i = end
-            continue
-        out.append(prefix)
-        end = _figure_end(text, k)
-        out.append(text[k:end])
-        i = end
-    return "".join(out)
-
-
-@dataclass
-class Foil:
-    title: str
-    units: list[TexBlock]
-    index: int
-
-
-def collect_foils(units: list[TexBlock]) -> list[Foil]:
-    foils: list[Foil] = []
-    current: Foil | None = None
-    n = 0
-    for unit in units:
-        if unit.kind == "foil":
-            n += 1
-            attached: list[TexBlock] = []
-            if unit.lines:
-                attached.append(TexBlock(kind="para", lines=list(unit.lines)))
-            current = Foil(title=unit.title, units=attached, index=n)
-            foils.append(current)
-            continue
-        if current is None:
-            continue
-        current.units.extend(_unwrap_container(unit))
-    return foils
-
-
 def _strip_answer_env(text: str) -> str:
     text = re.sub(r"\\begin\{answer\}(?:\[[^\]]*\])?", "", text)
     text = re.sub(r"\\end\{answer\}", "", text)
     return text.strip()
-
-
-def _unwrap_container(unit: TexBlock) -> list[TexBlock]:
-    """Lift leftover LyX notes to speaker-note units; flatten answers that wrap figures."""
-    if unit.kind.startswith("env:lyxnote"):
-        return [unit]
-    raw = "\n".join(unit.lines)
-    if r"\begin{lyxnote}" in raw or (
-        not unit.kind.startswith("env:answer") and r"\begin{answer}" in raw
-    ):
-        notes, rest = extract_env_blocks(raw, "lyxnote")
-        answers, rest = extract_answer_blocks(rest)
-        out: list[TexBlock] = []
-        rest = rest.strip()
-        if rest:
-            rebuilt = TexBlock(
-                kind=unit.kind,
-                title=unit.title,
-                lines=rest.split("\n"),
-                starred=unit.starred,
-            )
-            if rebuilt.kind.startswith("env:answer"):
-                out.extend(_flatten_answer(rebuilt))
-            else:
-                out.append(rebuilt)
-        for n in notes:
-            out.append(
-                TexBlock(kind="env:lyxnote", lines=["\\begin{lyxnote}", n, "\\end{lyxnote}"])
-            )
-        for a, vspace in answers:
-            out.extend(
-                _flatten_answer(
-                    TexBlock(
-                        kind="env:answer",
-                        lines=[f"\\begin{{answer}}[{vspace}]", a, "\\end{answer}"],
-                    )
-                )
-            )
-        return out or [unit]
-    if unit.kind.startswith("env:answer"):
-        return _flatten_answer(unit)
-    return [unit]
-
-
-def _flatten_answer(unit: TexBlock) -> list[TexBlock]:
-    inner = "\n".join(unit.lines[1:-1] if len(unit.lines) >= 2 else unit.lines)
-    nested = split_tex_units(inner)
-    if not nested:
-        text = latex_inline_to_md(inner)
-        return [TexBlock(kind="para", lines=[text])] if text else []
-    out: list[TexBlock] = []
-    for child in nested:
-        out.extend(_unwrap_container(child))
-    return out or [unit]
-
-
-def content_units(foil: Foil) -> int:
-    n = 0
-    for unit in foil.units:
-        if unit.kind.startswith("env:itemize") or unit.kind.startswith("env:enumerate"):
-            n += max(1, len(re.findall(r"\\item", "\n".join(unit.lines))))
-        elif unit.kind.startswith("env:figure"):
-            n += 2
-        elif unit.kind == "para":
-            text = " ".join(unit.lines).strip()
-            if text:
-                n += 1 if len(text) < 280 else 2
-        else:
-            n += 1
-    return n
-
-
-def char_count(foil: Foil) -> int:
-    return sum(len("\n".join(u.lines)) for u in foil.units)
-
-
-def _nonempty_units(units: list[TexBlock]) -> list[TexBlock]:
-    return [u for u in units if any(line.strip() for line in u.lines)]
-
-
-def split_foil_units(foil: Foil, overlay: bool) -> list[list[TexBlock]]:
-    """One A4 foil -> two Reveal slides, unless it is already small or an overlay frame."""
-    units = _nonempty_units(foil.units)
-    if overlay or not units:
-        return [units]
-    n = content_units(Foil(title=foil.title, units=units, index=foil.index))
-    chars = sum(len("\n".join(u.lines)) for u in units)
-    if n <= 2 and chars < 280:
-        return [units]
-    fig_idx = next(
-        (i for i, u in enumerate(units) if u.kind.startswith("env:figure") or GRAPHICS_RE.search("\n".join(u.lines))),
-        None,
-    )
-    if fig_idx is not None and n >= 3:
-        first = [units[fig_idx]]
-        rest = [u for i, u in enumerate(units) if i != fig_idx]
-        if rest:
-            return [first, rest]
-    if len(units) == 1:
-        return _split_single_unit(units[0])
-    mid = max(1, len(units) // 2)
-    return [units[:mid], units[mid:]]
-
-
-def _split_single_unit(unit: TexBlock) -> list[list[TexBlock]]:
-    if unit.kind.startswith("env:itemize") or unit.kind.startswith("env:enumerate"):
-        items = re.split(r"(?=\\item\s*)", "\n".join(unit.lines))
-        head = items[:1]
-        body = [i for i in items[1:] if i.strip()]
-        if len(body) < 4:
-            return [[unit]]
-        mid = max(1, len(body) // 2)
-        a = TexBlock(kind=unit.kind, lines=_rewrap_list(head, body[:mid], unit.kind))
-        b = TexBlock(kind=unit.kind, lines=_rewrap_list(head, body[mid:], unit.kind))
-        return [[a], [b]]
-    return [[unit]]
-
-
-def _rewrap_list(head: list[str], items: list[str], kind: str) -> list[str]:
-    env = kind.split(":", 1)[-1]
-    begin = next((h for h in head if h.strip().startswith("\\begin")), f"\\begin{{{env}}}")
-    return [begin, *items, f"\\end{{{env}}}"]
-
-
-def foil_to_slides(title: str, units: list[TexBlock], continued: bool, orig_index: int) -> str:
-    shown = latex_inline_to_md(title)
-    if continued:
-        shown = f"{shown} (continued)"
-    bullets: list[str] = []
-    extras: list[str] = []
-    for unit in units:
-        raw = "\n".join(unit.lines)
-        if unit.kind.startswith("env:lyxnote"):
-            inner = _strip_answer_env("\n".join(unit.lines[1:-1] if len(unit.lines) >= 2 else unit.lines))
-            text = pythonise_matlab(latex_inline_to_md(inner))
-            if text.strip():
-                extras.append(speakernotes_wrap(text))
-            continue
-        if unit.kind.startswith("env:answer"):
-            vspace = _vspace_from_answer_begin(unit.lines[0] if unit.lines else "")
-            inner = latex_inline_to_md("\n".join(unit.lines[1:-1]))
-            slot = _answer_slot(inner, vspace)
-            if slot:
-                extras.append(slides_wrap([slot]))
-            continue
-        if unit.kind.startswith("env:figure"):
-            extras.append(slides_wrap([figure_from_tex(raw)]))
-            continue
-        for gm in GRAPHICS_RE.finditer(raw):
-            extras.append(
-                slides_wrap(
-                    [
-                        figure_from_tex(raw)
-                        if r"\caption" in raw
-                        else figure_lamd(
-                            gm.group(2),
-                            _width_frac_from_opts(gm.group(1)),
-                            "",
-                            stem_of(gm.group(2)),
-                        )
-                    ]
-                )
-            )
-        raw = GRAPHICS_RE.sub("", raw)
-        raw = strip_figure_chrome(strip_answer_macros(raw))
-        if unit.kind.startswith("env:itemize") or unit.kind.startswith("env:enumerate") or unit.kind.startswith("env:description"):
-            md = pythonise_matlab(itemize_to_md(raw, unit.kind.split(":")[-1]))
-            bullets.extend(line for line in md.splitlines() if line.strip())
-            continue
-        if unit.kind.startswith("env:equation") or unit.kind.startswith("env:eqnarray"):
-            extras.append("\\slides{" + "\n".join(unit.lines) + "}")
-            continue
-        if unit.kind == "para":
-            text = pythonise_matlab(latex_inline_to_md(raw))
-            if text:
-                bullets.append(f"* {text}")
-            continue
-        if unit.kind.startswith("env:tabular"):
-            table = tabular_to_md("\n".join(unit.lines))
-            if table:
-                extras.append(slides_wrap([table]))
-            continue
-    if not bullets and not extras:
-        if continued:
-            return ""
-    parts = [f"\\newslide{{{shown}}}"]
-    if bullets:
-        parts.append(slides_wrap(bullets))
-    parts.extend(extras)
-    return "\n\n".join(p for p in parts if p)
-
-
-def units_to_slides(units: list[TexBlock]) -> str:
-    foils = collect_foils(units)
-    parts: list[str] = []
-    for i, foil in enumerate(foils):
-        overlay = False
-        if i > 0 and normalise_overlay(foils[i - 1].title) == normalise_overlay(foil.title):
-            overlay = True
-        if i + 1 < len(foils) and normalise_overlay(foils[i + 1].title) == normalise_overlay(foil.title):
-            overlay = True
-        chunks = split_foil_units(foil, overlay=overlay)
-        for j, chunk in enumerate(chunks):
-            parts.append(
-                foil_to_slides(foil.title, chunk, continued=j > 0, orig_index=foil.index)
-            )
-    return "\n\n".join(p for p in parts if p)
-
-
-def normalise_overlay(title: str) -> str:
-    t = re.sub(r"\s+", " ", title).strip().lower()
-    t = re.sub(r"\s+(contd\.?|continued|ii+)$", "", t)
-    return t
 
 
 def write_snippet(path: Path, guard: str, body: str) -> None:

@@ -43,7 +43,8 @@ def run_to_tex(run: Run) -> str:
             text = f"\\emph{{{text}}}"
         return text
     if isinstance(run, Formula):
-        return run.tex
+        # An empty formula inset is "$ $", which Markdown reads as display maths.
+        return run.tex if run.tex.strip("$ \n") else ""
     if isinstance(run, Command):
         raw = run.raw.strip()
         if raw in {"~", "\\~"}:
@@ -162,10 +163,10 @@ def description_item(body: str) -> tuple[str, str]:
     parts = body.split()
     if not parts:
         return "", ""
-    if parts[0].endswith("~") and len(parts) > 1:
-        label = parts[0][:-1] + "~" + parts[1]
-        return label, " ".join(parts[2:])
-    return parts[0], " ".join(parts[1:])
+    label = parts.pop(0)
+    while label.endswith("~") and parts:
+        label += parts.pop(0)
+    return label, " ".join(parts)
 
 
 def emit_list(items: list[Paragraph], indent: str) -> str:
@@ -253,7 +254,9 @@ def emit_block(block: Block, indent: str = "") -> str:
         return "\n".join(parts)
     if isinstance(block, Figure):
         cap = emit_runs(block.caption).strip()
-        inc = include_graphics(block.filename, block.width)
+        inc = "\\quad ".join(
+            g for g in (include_graphics(p.filename, p.width) for p in block.panels) if g
+        )
         if not inc:
             # LyX caption-only floats (no Graphics inset) must not emit
             # \\includegraphics{}. Keep the caption as ordinary text.
@@ -266,7 +269,11 @@ def emit_block(block: Block, indent: str = "") -> str:
         lines.append(f"{indent}\\end{{figure}}")
         return "\n".join(lines)
     if isinstance(block, Table):
-        return emit_table(block, indent)
+        table = emit_table(block, indent)
+        caption = emit_runs(block.caption).strip()
+        # Not a float: the notes are split into Markdown, where a caption line
+        # under the table survives and \\begin{table} does not.
+        return f"{table}\n\n{indent}{caption}" if table and caption else table
     if isinstance(block, Answer):
         inner = emit_blocks(block.blocks, indent + "  ")
         return f"{indent}\\begin{{answer}}[{block.vspace}]\n{inner}\n{indent}\\end{{answer}}"
@@ -290,7 +297,7 @@ def _escape_cell_amps(text: str) -> str:
 
 def emit_table(table: Table, indent: str) -> str:
     if not table.rows:
-        return f"{indent}% empty table"
+        return ""
     cols = max((len(r) for r in table.rows), default=1)
     spec = "l" * cols
     lines = [f"{indent}\\begin{{tabular}}{{{spec}}}"]
