@@ -9,13 +9,13 @@
 
 \notes{In the $M/M/1$ queue we assume that there is only one server. In some cases it can be useful to consider an unlimited number of servers so that there is one server for every customer in the system. The state diagram for this system can be drawn as in Figure\  \ref{cap:stateDiagramMMinf}}
 
-\figure{\includepng{\diagramsDir/npa/stateMMinf}{100%}}{State diagram for the $M/M/\infty$ queue.}{cap:stateDiagramMMinf}
+\notes{\figure{\includepng{\diagramsDir/npa/stateMMinf}{100%}}{State diagram for the $M/M/\infty$ queue.}{cap:stateDiagramMMinf}}
 
 \notes{\subsection{Detailed Balance}}
 
 \notes{We again make use of the standard detailed balance equations for this queue. From the flow rates at the boundary we have, in general,}
 
-\figure{\includepng{\diagramsDir/npa/boundaryFlowMMinf}{60%}}{Flow rates at a boundary for $M/M/\infty$ queue.}{cap:flowAtBoundaryMMinf}
+\notes{\figure{\includepng{\diagramsDir/npa/boundaryFlowMMinf}{60%}}{Flow rates at a boundary for $M/M/\infty$ queue.}{cap:flowAtBoundaryMMinf}}
 
 \notes{
 
@@ -103,10 +103,9 @@ $$
 
 \notes{1. Derive the steady state distribution for the $M/M/1/m$ queue.\label{example:otherQueuesStationary}}
 
-\figure{\includepng{\diagramsDir/npa/stateMM1m}{80%}}{State diagram for the $M/M/1/m$ queue. Note that there are no transitions to states above the $m$th state.}{cap:stateDiagramMM1m}
+\notes{\figure{\includepng{\diagramsDir/npa/stateMM1m}{80%}}{State diagram for the $M/M/1/m$ queue. Note that there are no transitions to states above the $m$th state.}{cap:stateDiagramMM1m}}
 
 \notes{\answer{
-\subsection*{Answer}
 The balance equation for the $M/M/1/m$ is identical to that for the $M/M/1$ (Section\  \ref{sec:MM1Stationary}). The first step is to draw the flow rates at the boundary (Figure\  \ref{cap:flowAtBoundaryMM1m}).
 At steady state, the expected flow from $k-1$ to $k$ is given by $\lambda P\left(k-1\right)$. Flow from $k$ to $k-1$ is given $\mu P\left(k-1\right)$. For flow to be balanced we have 
 
@@ -135,17 +134,7 @@ P\left(k\right) & = & \left(\frac{\lambda}{\mu}\right)^{k}P\left(0\right)\\
 \end{aligned}
 $$
 
-}
-
-}
-
-\figure{\includepng{\diagramsDir/npa/boundaryFlowMM1}{40%}}{boundaryFlowMM1}{boundaryFlowMM1}
-
-\notes{
-
-\notes{
-
-\label{cap:flowAtBoundaryMM1m}
+\figure{\includepng{\diagramsDir/npa/boundaryFlowMM1}{40%}}{Flow rates at a boundary for the $M/M/1/m$ queue.}{cap:flowAtBoundaryMM1m}
 
 In the case of the finite length queue the normalisation is computed with a sum over only $m$ states, rather than $\infty$ states. This leads to a different value for $P\left(0\right)$. We compute $P\left(0\right)$ by writing the sum across all the $m+1$ states of the distribution, 
 
@@ -159,7 +148,7 @@ $$
 P\left(0\right)=\sum_{k=0}^{m}\frac{1}{\rho^{k}}
 $$
 
-which is recognised as the *finite*sum of a geometric series,
+which is recognised as the *finite* sum of a geometric series,
 
 $$
 \sum_{k=0}^{m}\frac{1}{\rho^{k}}=\frac{1-\rho}{1-\rho^{m+1}}
@@ -181,7 +170,7 @@ $$
 
 \notes{### Normalisation}
 
-\notes{1. **Blocking Probabilities.** Given a finite length $M$/$M$/$1$/$m$ queue, what is the probability that an arrival is blocked from joining the queue (and therefore lost). \label{example:otherQueuesBlocking}}
+\notes{1. **Blocking Probabilities.**  Given a finite length $M$/$M$/$1$/$m$ queue, what is the probability that an arrival is blocked from joining the queue (and therefore lost). \label{example:otherQueuesBlocking}}
 
 \notes{\answer{
 This is answered by determining the probability of the queue being full, which means  

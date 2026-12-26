@@ -8,6 +8,11 @@ date: 2006-10-16
 featured_image: slides/diagrams/npa/erlangDelay.png
 ---
 
+\slides{**In this lecture**
+
+The $M/M/m$ delay system, Erlang C, waiting probability, and mean occupancy.
+}
+
 \include{snippets/_npa/generated/notes/erlang-delay.md}
 \include{snippets/_npa/includes/erlang-c-python-demo.md}
 \include{snippets/_npa/generated/slides/erlang-delay.md}
@@ -15,8 +20,6 @@ featured_image: slides/diagrams/npa/erlangDelay.png
 \addreading{@Bertsekas:data92}{The $M/M/m$ delay system and Erlang C}
 
 \addexercise{@npa-tutorial3}{Tutorial Sheet 3: call-centre Erlang C}
-
-\thanks
 
 \reading
 

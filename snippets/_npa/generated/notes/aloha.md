@@ -8,7 +8,6 @@
 \notes{\subsection{Statistical Multiplexing}}
 
 \notes{If we merge the Poisson streams together, through statistical multiplexing the superposition property of the Poisson distribution (from Section\  \ref{sec:superpositionPoisson}) tells us that they become a Poisson stream with rate $\lambda$. If the transmission times are exponentially distributed the average delay, from the $M/M/1$ queue, will be
-    
 
 $$
 \bar{T}=\frac{1}{\mu-\lambda}.
@@ -19,7 +18,7 @@ $$
 \notes{\subsection{Time or Frequency Division Multiplexing}}
 
 \notes{With the alternative approach of providing each communication channel with a separate circuit the transmission line needs to be split into $m$ separate channels. Each of these separate channels will now have service time distributions with a reduced rate $\frac{\mu}{m}$.
-    Delay in this system will now be $m$ times larger than that for statistical multiplexing
+Delay in this system will now be $m$ times larger than that for statistical multiplexing
 
 $$
 \bar{T}=\frac{1}{\frac{\mu}{m}-\frac{\lambda}{m}}=\frac{m}{\mu-\lambda}.
@@ -34,20 +33,20 @@ $$
 \notes{\section{Multiaccess Systems}}
 
 \notes{In multiaccess systems splitting the channel using time division multiplexing is known as time division multiple access (TDMA). Similarly splitting the channel using frequency division multiplexing is known as frequency division multiple access (FDMA). A further technique is known as code division multiple access (CDMA) but we will not discuss that here.
-    We have already shown that statistical multiplexing can make more efficient use of bandwidth than time or frequency based multiplexing. However in a multiaccess system it can be difficult to implement in the manner discussed above. We assumed that all the transmissions could be queued in a single $M/M/1$ queue. In a local area network the transmitting stations (or nodes) are distributed across different portions of the network as are the receiving nodes. Forming a single queue is therefore not possible without some form of centralised control. TDMA and FDMA can be implanted by dedicating one channel for each station to transmit on, but allowing each station to receive on any channel. This then allows for an analysis of the type we described above. However, it is not clear how to perform statistical multiplexing in these circumstances.}
+We have already shown that statistical multiplexing can make more efficient use of bandwidth than time or frequency based multiplexing. However in a multiaccess system it can be difficult to implement in the manner discussed above. We assumed that all the transmissions could be queued in a single $M/M/1$ queue. In a local area network the transmitting stations (or nodes) are distributed across different portions of the network as are the receiving nodes. Forming a single queue is therefore not possible without some form of centralised control. TDMA and FDMA can be implanted by dedicating one channel for each station to transmit on, but allowing each station to receive on any channel. This then allows for an analysis of the type we described above. However, it is not clear how to perform statistical multiplexing in these circumstances.}
 
 \notes{\section{Random Access}}
 
 \notes{One way of performing statistical multiplexing when we have stations distributed across a single communication channel would be to have a centralised computer attempting to control which computer is able to access our transmission lines at what times. However, we may wish communication to occur without centralised control. In this case we may choose a random access solution.
-    We will consider random access networks where there is one communication channel on which all the nodes communicate. Each station sends a packet immediately whenever it receives a packet to send. this means that packets can *collide* and may have to be resent.
-    \footnote{It could be the case that only a subset of the nodes have access to the channel. For example in a packet radio network the range between stations may mean that only a subset of nodes are able to receive from any particular node. However this complicates analysis so we will ignore this possibility.}}
+We will consider random access networks where there is one communication channel on which all the nodes communicate. Each station sends a packet immediately whenever it receives a packet to send. this means that packets can *collide* and may have to be resent.
+\footnote{It could be the case that only a subset of the nodes have access to the channel. For example in a packet radio network the range between stations may mean that only a subset of nodes are able to receive from any particular node. However this complicates analysis so we will ignore this possibility.}}
 
 \notes{\subsection{Pure ALOHA Networks}}
 
-\notes{The ALOHA network was developed at the University of Hawaii, it was a packet radio network which communicated between different stations on the Hawaiian islands. For the ALOHA network (and Ethernet, the modern LAN protocol that was inspired by ALOHA) all stations attempt to communicate on the same channel. When a station attempts to transmit, it detects if its transmission has interfered with an existing transmission: this is known as a collision. If a collision occurs the station becomes *backlogged*and attempts to transmit at a later time. If both stations attempted to retransmit after the *same*period of time they would simply collide again after retransmission. To avoid this problem the stations normally wait for a random period of time before retransmitting.
-    For this network we assume that each station, after a given propagation delay, can tell whether the transmitted packets were correctly received. Furthermore, we assume that each packet requires 1 `time unit' for transmission. This means that if a packet of interest is sent at time $t$, then any other packet sent between time $t-1$ and time $t+1$ will collide with our packet.}
+\notes{The ALOHA network was developed at the University of Hawaii, it was a packet radio network which communicated between different stations on the Hawaiian islands. For the ALOHA network (and Ethernet, the modern LAN protocol that was inspired by ALOHA) all stations attempt to communicate on the same channel. When a station attempts to transmit, it detects if its transmission has interfered with an existing transmission: this is known as a collision. If a collision occurs the station becomes *backlogged* and attempts to transmit at a later time. If both stations attempted to retransmit after the *same* period of time they would simply collide again after retransmission. To avoid this problem the stations normally wait for a random period of time before retransmitting.
+For this network we assume that each station, after a given propagation delay, can tell whether the transmitted packets were correctly received. Furthermore, we assume that each packet requires 1 `time unit' for transmission. This means that if a packet of interest is sent at time $t$, then any other packet sent between time $t-1$ and time $t+1$ will collide with our packet.}
 
-\figure{\includepng{\diagramsDir/npa/pureALOHA}{100%}}{Pure ALOHA, packets collide with any other packet transmitted within one time unit of their transmission. The diagram shows a packet sent at $t$ and packets sent at $t+1$ and $t-1$. Any packet sent after $t-1$ and before $t+1$ will collide with the packet sent at $t$.}{pureALOHA}
+\notes{\figure{\includepng{\diagramsDir/npa/pureALOHA}{100%}}{Pure ALOHA, packets collide with any other packet transmitted within one time unit of their transmission. The diagram shows a packet sent at $t$ and packets sent at $t+1$ and $t-1$. Any packet sent after $t-1$ and before $t+1$ will collide with the packet sent at $t$.}{pureALOHA}}
 
 \notes{We will now look at a simple analysis of the ALOHA system. Let's assume that the total arrival rate for packets at all stations is a Poisson process with rate $\lambda$. We assume that the number of stations is very large (infinite) so that an individual station's packet rate is an insignificant proportion of $\lambda$, *i.e.*
 
@@ -62,8 +61,8 @@ p\left(T_{i}\right)=\mu\exp\left(-\mu T_{i}\right).
 $$
 
 So if $n$ nodes are backlogged then (from superposition of Poissons) the arrivals from the backlogged nodes are a Poisson process with rate $n\mu$. So the overall arrival process, from the perspective of the channel, is Poisson with a rate that is a function of $n$, $G\left(n\right)=\lambda+n\mu$.
-    \footnote{In [@Bertsekas:data92] they use $x$ as the parameter instead of $\mu$.}
-    The probability that there are no arrivals in an interval of 2 time units for a Poisson process with rate $G\left(n\right)$ is given by
+\footnote{In [@Bertsekas:data92] they use $x$ as the parameter instead of $\mu$.}
+The probability that there are no arrivals in an interval of 2 time units for a Poisson process with rate $G\left(n\right)$ is given by
 
 $$
 p\left(k=0|G\left(n\right),2\right)=\exp\left(-2G\left(n\right)\right)
@@ -77,10 +76,10 @@ $$
 
 this is known as the throughput. It is the number of packets that successfully reach their destination. The throughput is plotted as a function of $G$ in Figure\  \ref{cap:pureALOHAThroughput}.}
 
-\figure{\includepng{\diagramsDir/npa/pureALOHAThroughput}{60%}}{Throughput for pure ALOHA as a function of $G$.}{cap:pureALOHAThroughput}
+\notes{\figure{\includepng{\diagramsDir/npa/pureALOHAThroughput}{60%}}{Throughput for pure ALOHA as a function of $G$.}{cap:pureALOHAThroughput}}
 
 \notes{Note that the curve goes up to a maximum point and drops down thereafter. We can find the maximum of the throughput by looking for points where the gradient of the throughput is zero. In the examples below we find that the maximum throughput for the system occurs when $G=\frac{1}{2}$. The throughput at this point is $\frac{1}{2e}\approx0.184$. This maximum throughput shows that at best the channel is in use only about 18% of the time. The system will be in equilibrium if the throughput equals $\lambda.$ In other words if the throughput is equal to the arrival rate of the packets.
-    \footnote{Note that since the service time is fixed at $X_{n}=1$ for all $n$ then the utilization for this system is given by $\rho=\lambda\bar{X}=\lambda$.}}
+\footnote{Note that since the service time is fixed at $X_{n}=1$ for all $n$ then the utilization for this system is given by $\rho=\lambda\bar{X}=\lambda$.}}
 
 \notes{\subsection{Slotted ALOHA}}
 
@@ -97,9 +96,9 @@ G^{\prime}\left(n\right)=G\left(n\right)\exp\left(-G\left(n\right)\right),
 $$
 
 this is known as the throughput. It is the number of packets that successfully reach their destination. The throughput is plotted as a function of $G$ in Figure\  \ref{cap:slottedALOHAThroughput}.
-    The smaller vulnerable period leads to a greater maximum throughput which is now found at $G=1$. The maximum throughput is $\frac{1}{e}$. Slotted ALOHA therefore can be twice as efficient as pure ALOHA.}
+The smaller vulnerable period leads to a greater maximum throughput which is now found at $G=1$. The maximum throughput is $\frac{1}{e}$. Slotted ALOHA therefore can be twice as efficient as pure ALOHA.}
 
-\figure{\includepng{\diagramsDir/npa/slottedALOHAThroughput}{60%}}{Throughput for slotted ALOHA as a function of $G$.}{cap:slottedALOHAThroughput}
+\notes{\figure{\includepng{\diagramsDir/npa/slottedALOHAThroughput}{60%}}{Throughput for slotted ALOHA as a function of $G$.}{cap:slottedALOHAThroughput}}
 
 \notes{\subsection{Analysis of Backlog Delay in Pure ALOHA}}
 
@@ -109,11 +108,11 @@ $$
 p\left(T_{i}\right)=\mu\exp\left(-\mu T_{i}\right).
 $$
 
-    Given this assumption, can we compute the delay associated with this backlogged node? Since the node may experience several collisions, the wait associated with the backlog will involve a sum over the random variable $T_{i}$. It turns out to be an *Erlang distribution*.}
+Given this assumption, can we compute the delay associated with this backlogged node? Since the node may experience several collisions, the wait associated with the backlog will involve a sum over the random variable $T_{i}$. It turns out to be an *Erlang distribution*.}
 
 \notes{\subsection{Sums of Exponential Variables and the Erlang Distribution\label{sub:erlang}}}
 
-\notes{If a random variable, $x$, is exponentially distributed with rate parameter $b$. The sum of $a$ random variables, each of which is exponentially distributed with rate parameter $b$ is distributed as an *Erlang distribution.*Consider variables a set of $a$ variables$\left(x_{1}\dots x_{a}\right)$ which are each governed by the same exponential distribution, 
+\notes{If a random variable, $x$, is exponentially distributed with rate parameter $b$. The sum of $a$ random variables, each of which is exponentially distributed with rate parameter $b$ is distributed as an *Erlang distribution.* Consider variables a set of $a$ variables$\left(x_{1}\dots x_{a}\right)$ which are each governed by the same exponential distribution, 
 
 $$
 p\left(x_{i}|b\right)=b\exp\left(-bx_{i}\right).
@@ -151,7 +150,7 @@ $$
 p\left(W|k,\mu\right)=\frac{\mu^{k}}{\left(a-1\right)!}W^{k-1}\exp\left(-\mu W\right).
 $$
 
-    The probability of transmitting after $k$ attempts is given by 
+The probability of transmitting after $k$ attempts is given by 
 
 $$
 p\left(k\right)=q\left(1-q\right)^{k-1}.
@@ -164,8 +163,8 @@ q=\exp\left(-2G\right).
 $$
 
 .
-    \footnote{Compare this with the ARQ system we analysed in the chapter on $M/G/1$ queues. There we were considering errors (unsuccessful transmissions) so $p=\left(1-q\right)$.}
-    We are now interested in the distribution of the waiting time, using the product rule and the sum rule of probability we know that the probability distribution for $W$ is given by
+\footnote{Compare this with the ARQ system we analysed in the chapter on $M/G/1$ queues. There we were considering errors (unsuccessful transmissions) so $p=\left(1-q\right)$.}
+We are now interested in the distribution of the waiting time, using the product rule and the sum rule of probability we know that the probability distribution for $W$ is given by
 
 $$
 \begin{aligned}
@@ -213,7 +212,7 @@ p\left(W|\mu\right) & = & q\mu\exp\left(-\mu W\right)\exp\left(\mu\left(1-q\righ
 $$
 
 which is recognised as an exponential distribution with rate parameter $\mu^{\prime}=q\mu=\mu\exp\left(-2G\right)$.
-    Using the fact that $G$ is a function of $\mu$ we can write
+Using the fact that $G$ is a function of $\mu$ we can write
 
 $$
 \mu^{\prime}=\mu\exp\left(-2\left(\lambda+n\mu\right)\right).\label{eq:rateFunctionALOHA}
@@ -226,7 +225,6 @@ $$
 $$
 
 and setting the result to zero to find the stationary points we have
-    
 
 $$
 \left(1-2n\mu\right)\exp\left(-2\left(\lambda+n\mu\right)\right)=0.
@@ -250,14 +248,13 @@ $$
 \bar{W}_{\textrm{min}}=2n\exp\left(2\lambda+1\right).
 $$
 
- In practice it may be difficult to set the rate $\mu$ to something that is dependent on the number of backlogged nodes. this is because the number of backlogged nodes can only be known by nodes communicating their status over the network and we have not allowed for such a mechanism in our analysis. Note that the minimum average delay goes up linearly with the number of backlogged nodes and *exponentially*with the rate of arrivals for the system, $\lambda$.}
+ In practice it may be difficult to set the rate $\mu$ to something that is dependent on the number of backlogged nodes. this is because the number of backlogged nodes can only be known by nodes communicating their status over the network and we have not allowed for such a mechanism in our analysis. Note that the minimum average delay goes up linearly with the number of backlogged nodes and *exponentially* with the rate of arrivals for the system, $\lambda$.}
 
 \notes{## Examples}
 
 \notes{1. Throughput for pure ALOHA system. Find the maximum throughput for the pure ALOHA system by seeking the stationary point of the throughput curve.}
 
 \notes{\answer{
-\subsection*{Answer}
 To find stationary points we seek the gradient of the throughput.
 
 $$
@@ -286,9 +283,5 @@ G^{\prime}=\frac{1}{2}\exp\left(-1\right)\approx0.184.
 $$
 
 }{0}}
-
-\notes{\bibtex[abbrvnat]{lawrence,other,zbooks}
-  \end{answer}
-\end{answer}}
 
 \endif

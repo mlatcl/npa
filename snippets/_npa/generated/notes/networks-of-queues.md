@@ -4,30 +4,30 @@
 \notes{\section{$M/M/1$ Queues in Tandem}}
 
 \notes{Consider a simple system involving two transmission lines in tandem. The packet length doesn't change during transmission and transmission times are proportional to packet length. The packet lengths are exponentially distributed and arrivals occur at the first queue as a Poisson process.
-    The first queue may be modelled as $M/M/1$, but the second queue cannot be. A packet which is large will take a long time in the first queue. During this time the second queue will have a chance to clear. The result will be that for the second queue larger packets are likely to arrive when the queue is smaller. This means that a large packet will typically experience less delay at the second queue than a small one. One analogy for this situation is a slow moving vehicle on a road. From this vehicle's driver's perspective there is very little traffic on the road because the slow moving vehicle never catches up with any. A similar thing occurs with $M/M/1$ queues in tandem. A large packet arrives at the second queue to find it has less packets because the smaller packets have had time to be processed. The effect of the first queue is to destroy the independence of the packet length and the state of the second queue. This problem is difficult to deal with analytically. To proceed with our analysis we will need to break this dependency. This can be achieved by considering service times for each packet to be statistically independent at each queue. We will now look at the consequences of this assumption for our simple pairing of two queues, but first we must introduce the concept of time reversibility.}
+The first queue may be modelled as $M/M/1$, but the second queue cannot be. A packet which is large will take a long time in the first queue. During this time the second queue will have a chance to clear. The result will be that for the second queue larger packets are likely to arrive when the queue is smaller. This means that a large packet will typically experience less delay at the second queue than a small one. One analogy for this situation is a slow moving vehicle on a road. From this vehicle's driver's perspective there is very little traffic on the road because the slow moving vehicle never catches up with any. A similar thing occurs with $M/M/1$ queues in tandem. A large packet arrives at the second queue to find it has less packets because the smaller packets have had time to be processed. The effect of the first queue is to destroy the independence of the packet length and the state of the second queue. This problem is difficult to deal with analytically. To proceed with our analysis we will need to break this dependency. This can be achieved by considering service times for each packet to be statistically independent at each queue. We will now look at the consequences of this assumption for our simple pairing of two queues, but first we must introduce the concept of time reversibility.}
 
 \notes{\section{Time Reversibility --- Burke's Theorem}}
 
 \notes{In the analysis of the Markov chain systems we have seen so far ($M/M/1$, $M/M/1/m$, $M/M/\infty$, $M/M/m$ and $M/M/m/m$) we relied on detailed balance to find the steady state distribution. Detailed balance equations are a special case of global balance equations which arise when transitions only occur between neighbouring states in the Markov chain. Detailed balance can be applied to find the stationary distribution in any birth-death processes.
-    In this section we will briefly mention an additional special property of birth-death processes (and other Markov systems for which detailed balance applies) known as *time reversibility.* The principle with time reversibility is as follows: for a birth-death process at steady state the arrival process is Poisson with rate $\lambda$. Time reversibility states that the departure process will also be Poisson with rate $\lambda$.
-    We will now give some motivation for this statement, a proof is Given in Section 3.7 of [@Bertsekas:data92]. Consider the following `intuition' for the $M/M/1$ queue. The service rate for the system is given by $\mu$. However this is not the departure rate because a departure can only occur when the system has a state $k>0$. This condition is satisfied for a fraction of the time which is given by the utilization factor $\rho$. the departure rate is therefore given by $\mu\rho=\mu\frac{\lambda}{\mu}=\lambda$.}
+In this section we will briefly mention an additional special property of birth-death processes (and other Markov systems for which detailed balance applies) known as *time reversibility.*  The principle with time reversibility is as follows: for a birth-death process at steady state the arrival process is Poisson with rate $\lambda$. Time reversibility states that the departure process will also be Poisson with rate $\lambda$.
+We will now give some motivation for this statement, a proof is Given in Section 3.7 of [@Bertsekas:data92]. Consider the following `intuition' for the $M/M/1$ queue. The service rate for the system is given by $\mu$. However this is not the departure rate because a departure can only occur when the system has a state $k>0$. This condition is satisfied for a fraction of the time which is given by the utilization factor $\rho$. the departure rate is therefore given by $\mu\rho=\mu\frac{\lambda}{\mu}=\lambda$.}
 
 \notes{\section{Burke's Theorem}}
 
-\notes{Burke's theorem follows on from time reversibility. It states that if an $M/M/1$, an $M/M/m$ or an $M/M/\infty$ queue at its stationary distribution has a Poisson arrival process with a rate $\lambda$ then the departure process is also Poisson with rate $\lambda$. Furthermore the number of the customers in the system at time $t$ is *independent*of the sequence of the departure times prior to $t$.
-    \footnote{Queues with loss are slightly more complex because the arrival process does not have rate $\lambda$ due to blocked packets.}
-    The second property is worthy of comment as it sounds counterintuitive. You might expect that if there were a rapid series of departures from the queue then the queue would be shorter than normal, but Burke's theorem tells us that this is not the case. From this we can infer that the state of a queue *before*a rapid series of departures is about to occur must be abnormally high. Otherwise it *would* be abnormally low after the departures, but Burke's theorem tells us that this is not the case.}
+\notes{Burke's theorem follows on from time reversibility. It states that if an $M/M/1$, an $M/M/m$ or an $M/M/\infty$ queue at its stationary distribution has a Poisson arrival process with a rate $\lambda$ then the departure process is also Poisson with rate $\lambda$. Furthermore the number of the customers in the system at time $t$ is *independent* of the sequence of the departure times prior to $t$.
+\footnote{Queues with loss are slightly more complex because the arrival process does not have rate $\lambda$ due to blocked packets.}
+The second property is worthy of comment as it sounds counterintuitive. You might expect that if there were a rapid series of departures from the queue then the queue would be shorter than normal, but Burke's theorem tells us that this is not the case. From this we can infer that the state of a queue *before* a rapid series of departures is about to occur must be abnormally high. Otherwise it *would* be abnormally low after the departures, but Burke's theorem tells us that this is not the case.}
 
 \notes{\section{Kleinrock's Independence Approximation}}
 
 \notes{Kleinrock's independence approximation suggests assuming independence for every node in the network. The approximation is good if large numbers of packets from outside the network are introduced at every queue.
-    Consider a general network with labelled nodes and links between these nodes. There are several packet streams in the network, each stream has a rate of $x_{s}$. We define $f_{ij}\left(s\right)$ as the fraction of packets from stream $s$ that cross the link between $i$ and j. The rate associated with a link between node $i$and 
+Consider a general network with labelled nodes and links between these nodes. There are several packet streams in the network, each stream has a rate of $x_{s}$. We define $f_{ij}\left(s\right)$ as the fraction of packets from stream $s$ that cross the link between $i$ and j. The rate associated with a link between node $i$and j is then 
 
 $$
-j is then
+\lambda_{ij}=\sum_{s}f_{ij}\left(s\right)x_{s}.
 $$
 
-\lambda_{ij}=\sum_{s}f_{ij}$\left(s\right)$x_{s}.$$Kleinrock suggested that merging traffic streams on a transmission line has the effect of restoring independence of arrival and service times. The approach is to assume that each link can be treated as an $M/M/1$ queue. This is a good approximation for:}
+Kleinrock suggested that merging traffic streams on a transmission line has the effect of restoring independence of arrival and service times. The approach is to assume that each link can be treated as an $M/M/1$ queue. This is a good approximation for:}
 
 \notes{1. Arrivals which occur as a Poisson process.
 2. Exponentially distributed packets.
@@ -78,7 +78,7 @@ $$
 \notes{## Examples}
 
 \notes{1. Figure\  \ref{cap:fiveNodeNetwork} shows a small network with five nodes. In the network flow only occurs from lower numbered nodes to higher numbered nodes. The connections in the network have average service times in milliseconds as follows:
-      
+  
 | $\bar{X}$ | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | - | - | - | - | - |
@@ -87,28 +87,27 @@ $$
 | 4 | 0.0333 | - | - | - | - |
 | 5 | - | 0.05 | 0.05 | 0.033 | - |
 
-      
-      Different routes through the network are indicated with thick lines. Each route has a rate associated with it as follows
-      
+  
+  Different routes through the network are indicated with thick lines. Each route has a rate associated with it as follows
+  
 |  | $x_{1}$ | $x_{2}$ | $x_{3}$ | $x_{4}$ | $x_{5}$ | $x_{6}$ | $x_{7}$ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | $\lambda$ | 5 | 10 | 7 | 12 | 4 | 8 | 4 |
 
 2. $M/M/1$ Queues in Tandem Revisited
-      Let's return to the $M/M/1$ queues in tandem. Burke's theorem tells us that the departure process from the first queue will be a Poisson with rate $\lambda.$ Now if we allow service times at the second queue to be independent of service times at the first queue we can break the dependence of the queue length at the second queue on the service time at the second queue. In this case the system can be modelled as two $M/M/1$ queues. What are the distributions for the states of the two systems?
+  Let's return to the $M/M/1$ queues in tandem. Burke's theorem tells us that the departure process from the first queue will be a Poisson with rate $\lambda.$ Now if we allow service times at the second queue to be independent of service times at the first queue we can break the dependence of the queue length at the second queue on the service time at the second queue. In this case the system can be modelled as two $M/M/1$ queues. What are the distributions for the states of the two systems?
 
 $$
 \begin{aligned}
-      According to the Kleinrock independence assumption, what is the most congested link? What is the quickest route between node 1 & 5? In your answers you should consider propagation or processing delays at each node to be negligible.
+  According to the Kleinrock independence assumption, what is the most congested link? What is the quickest route between node 1 & 5? In your answers you should consider propagation or processing delays at each node to be negligible.
 \end{aligned}
 $$
 
 }
 
-\figure{\includepng{\diagramsDir/npa/kleinrockNetwork}{100%}}{A small network with five nodes.}{cap:fiveNodeNetwork}
+\notes{\figure{\includepng{\diagramsDir/npa/kleinrockNetwork}{100%}}{A small network with five nodes.}{cap:fiveNodeNetwork}}
 
 \notes{\answer{
-\subsection*{Answer}
 From the diagram we can see which links traffic flows down. Let us take each link in turn. Using the superposition of Poisson flows we have
  
 \begin{tabular}{llllll}
@@ -119,7 +118,7 @@ $\lambda$ & 1 & 2 & 3 & 4 & 5 \\
 4 & $x_{4}+x_{5}=16$ & - & - & - & - \\
 5 & - & $x_{2}=10$ & $x_{3}+x_{6}=15$ & $x_{4}+x_{7}=16$ & - \\
 \end{tabular}
-    
+
 \begin{tabular}{llllll}
 $\rho=\lambda\bar{X}$ & 1 & 2 & 3 & 4 & 5 \\
 1 & - & - & - & - & - \\
@@ -162,7 +161,6 @@ This means that to go via node 2 takes  $\frac{1}{5}+\frac{1}{10}=0.3$  via node
 }{0}}
 
 \notes{\answer{
-\subsection*{Answer}
 If the service time distributions at the two queues are governed by exponential distributions with rate parameters  $\mu_{1}$  and  $\mu_{2}$  leading to utilization factors for each queue as  $\rho_{1}=\frac{\lambda}{\mu_{1}}$  and  $\rho_{2}=\frac{\lambda}{\mu_{2}}$ . then the distributions for the states of the systems are given by 
 
 $$
