@@ -31,7 +31,7 @@ $$
 
 \notes{We again turn to a graphical proof to obtain the value of the mean residual service time. In Figure\  \ref{cap:meanResidualGraphical} we present a plot of the residual service time over time.}
 
-\notes{\figure{\includepng{\diagramsDir/npa/residualTime}{100%}}{Graphical computation of mean residual time. $M\left(t\right)$ is the number of service completions in the interval $[0,\, t]$.}{cap:meanResidualGraphical}}
+\notes{\figure{\includepng{\diagramsDir/npa/residualTime}{99%}}{Graphical computation of mean residual time. $M\left(t\right)$ is the number of service completions in the interval $[0,\, t]$.}{cap:meanResidualGraphical}}
 
 \notes{The time average of the mean residual service time can then be calculated in terms of the area under the curve, $A\left(t\right)$, which is given by the area under each of the triangles,
 

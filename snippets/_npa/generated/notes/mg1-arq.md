@@ -99,7 +99,7 @@ We denote the length of these successive vacations to be $V_{1}$, $V_{2}$, $\dot
 \notes{\answer{
 Given the notation we can draw a simple schematic of the system as it is perceived by the $i$th arrival. This is shown in Figure\  \ref{cap:schemeaticRST}.
 
-\figure{\includepng{\diagramsDir/npa/residualServiceOverview}{100%}}{Schematic representation of residual service time.}{cap:schemeaticRST}
+\figure{\includepng{\diagramsDir/npa/residualServiceOverview}{99%}}{Schematic representation of residual service time.}{cap:schemeaticRST}
 
 We can use the figure to immediately write down that the wait for the  $i$ th customer will be given by 
 

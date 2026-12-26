@@ -27,7 +27,7 @@ $$
 
 \notes{\subsection{State Diagram}}
 
-\notes{\figure{\includepng{\diagramsDir/npa/erlangLoss}{100%}}{Markov chain for the Erlang loss system, $M$/$M$/$m$/$m$}{erlangLoss}}
+\notes{\figure{\includepng{\diagramsDir/npa/erlangLoss}{99%}}{Markov chain for the Erlang loss system, $M$/$M$/$m$/$m$}{erlangLoss}}
 
 \notes{The offered load, $a=\frac{\lambda}{\mu}$, is again dimensionless with units of Erlangs, however to compute the carried load we will first have to determine what the probability of a customer being blocked is.}
 
@@ -98,9 +98,9 @@ $$
 
 We have already discussed for the Erlang C system the problems of computing this quantity on a computer. They may be resolved in much the same way through computation in $\log$ space. Again we will turn to curves for use in exam questions and exercises. Erlang B curves plot the blocking probability for different numbers of servers as a function of the offered load.}
 
-\notes{\figure{\includepng{\diagramsDir/npa/erlangBCurves0to20}{100%}}{Erlang B curves.}{erlangBCurves0to20}}
+\notes{\figure{\includepng{\diagramsDir/npa/erlangBCurves0to20}{99%}}{Erlang B curves.}{erlangBCurves0to20}}
 
-\notes{\figure{\includepng{\diagramsDir/npa/erlangBCurves0to100}{100%}}{Erlang B curves.}{erlangBCurves0to100}}
+\notes{\figure{\includepng{\diagramsDir/npa/erlangBCurves0to100}{99%}}{Erlang B curves.}{erlangBCurves0to100}}
 
 \notes{\section{Carried Load and Utilization Factors}}
 

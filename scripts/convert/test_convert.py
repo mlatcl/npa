@@ -158,9 +158,10 @@ def test_answer_opened_in_an_item_closes_there():
 
 
 def test_notes_figures_and_arq():
-    from emit_lamd import polish_notes
+    from emit_lamd import figure_lamd, polish_notes
     from run import split_mg1
 
+    assert "{99%}" in figure_lamd("x.png", "1", "A caption", "cap:x")
     figure = r"\figure{\includepng{x}{80%}}{A caption}{cap:x}"
     assert polish_notes(f"\\notes{{Before}}\n\n{figure}").count("\\notes{" + figure + "}") == 1
     main, arq = split_mg1("Intro\n    \\section{Automatic Repeat Request (ARQ) System.}\n    Text\n")

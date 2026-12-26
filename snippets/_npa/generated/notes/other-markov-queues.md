@@ -9,7 +9,7 @@
 
 \notes{In the $M/M/1$ queue we assume that there is only one server. In some cases it can be useful to consider an unlimited number of servers so that there is one server for every customer in the system. The state diagram for this system can be drawn as in Figure\  \ref{cap:stateDiagramMMinf}}
 
-\notes{\figure{\includepng{\diagramsDir/npa/stateMMinf}{100%}}{State diagram for the $M/M/\infty$ queue.}{cap:stateDiagramMMinf}}
+\notes{\figure{\includepng{\diagramsDir/npa/stateMMinf}{99%}}{State diagram for the $M/M/\infty$ queue.}{cap:stateDiagramMMinf}}
 
 \notes{\subsection{Detailed Balance}}
 

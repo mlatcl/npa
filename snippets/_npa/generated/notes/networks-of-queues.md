@@ -105,7 +105,7 @@ $$
 
 }
 
-\notes{\figure{\includepng{\diagramsDir/npa/kleinrockNetwork}{100%}}{A small network with five nodes.}{cap:fiveNodeNetwork}}
+\notes{\figure{\includepng{\diagramsDir/npa/kleinrockNetwork}{99%}}{A small network with five nodes.}{cap:fiveNodeNetwork}}
 
 \notes{\answer{
 From the diagram we can see which links traffic flows down. Let us take each link in turn. Using the superposition of Poisson flows we have

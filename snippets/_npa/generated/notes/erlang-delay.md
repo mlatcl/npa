@@ -35,7 +35,7 @@ $$
 
 where the normalisation constant is given by}
 
-\notes{\figure{\includepng{\diagramsDir/npa/erlangDelay}{100%}}{State diagram of an Erlang delay system.}{erlangDelay}}
+\notes{\figure{\includepng{\diagramsDir/npa/erlangDelay}{99%}}{State diagram of an Erlang delay system.}{erlangDelay}}
 
 \notes{
 
@@ -88,9 +88,9 @@ When we need to compute the Erlang C curve, for the purposes of exams and exerci
 
 \notes{We have provided you with two sets of curves in Figure\  \ref{cap:erlangCOne} and \ref{cap:erlangCTwo}. In an exam, if they are needed, curves will be provided with the exam paper. Make sure you mark the curves and hand them in with your paper. To illustrate the use of the curves we will consider a simple telephone trunking example and a customer service centre example, see Examples\  \ref{example:telephoneTrunking}  and\  \ref{example:customerService} at the end of this chapter.}
 
-\notes{\figure{\includepng{\diagramsDir/npa/erlangCCurves0to20}{100%}}{Erlang C curves for offered traffic between 0 and 20.}{cap:erlangCOne}}
+\notes{\figure{\includepng{\diagramsDir/npa/erlangCCurves0to20}{99%}}{Erlang C curves for offered traffic between 0 and 20.}{cap:erlangCOne}}
 
-\notes{\figure{\includepng{\diagramsDir/npa/erlangCCurves0to100}{100%}}{Erlang C curves for offered traffic between 0 and 100.}{cap:erlangCTwo}}
+\notes{\figure{\includepng{\diagramsDir/npa/erlangCCurves0to100}{99%}}{Erlang C curves for offered traffic between 0 and 100.}{cap:erlangCTwo}}
 
 \notes{\subsection{Average number in System.}}
 

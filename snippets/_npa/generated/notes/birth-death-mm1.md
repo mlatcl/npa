@@ -26,7 +26,7 @@ $$
 
 \notes{A Markov chain can be represented by a state diagram just as finite state machines are often represented. One important difference is that Markov chains are not necessarily finite, they can have infinite states! A further difference is that the transitions for Markov chains are associated with probabilities (or in the case of Markov processes rates).}
 
-\notes{\figure{\includepng{\diagramsDir/npa/smallMonopoly}{100%}}{Image of a monopoly board.}{smallMonopoly}}
+\notes{\figure{\includepng{\diagramsDir/npa/smallMonopoly}{99%}}{Image of a monopoly board.}{smallMonopoly}}
 
 \notes{\section{Poisson Process as a Markov Process\label{sec:poissonAsMarkov}}}
 
@@ -168,11 +168,11 @@ $$
 \notes{Let's consider a model for births and deaths in a population. Recall the Markov chain underlying `Coin Monopoly' (Figure\  \ref{cap:coinMonopolyStateDiagram}). Consider a modification to this diagram whereby as well as moving forward in state space (a transition from state equalling $k$ to state equalling $k+1$) you can also move backwards (a transition from state equalling $k$ and state equalling $k-1$). The only restriction we impose is that the state cannot go negative. This system is known as a birth-death process. A birth is an increase in the state $k$ and a death is a decrease.
 We represent the discrete version of this system with a state diagrams in Figure\  \ref{cap:birthDeathChainState} is with a state diagram as follows.and the continuous version with that in Figure\  \ref{cap:birthDeathChainProcess}.}
 
-\notes{\figure{\includepng{\diagramsDir/npa/birthDeathChain}{100%}}{State diagram for a birth-death chain.}{cap:birthDeathChainState}}
+\notes{\figure{\includepng{\diagramsDir/npa/birthDeathChain}{99%}}{State diagram for a birth-death chain.}{cap:birthDeathChainState}}
 
 \notes{Such processes form the basic model for many different queues. The various different queues are often summarised by a simple notation known as Kendall's notation.}
 
-\notes{\figure{\includepng{\diagramsDir/npa/birthDeathProcess}{100%}}{State diagram for a birth-death process.}{cap:birthDeathChainProcess}}
+\notes{\figure{\includepng{\diagramsDir/npa/birthDeathProcess}{99%}}{State diagram for a birth-death process.}{cap:birthDeathChainProcess}}
 
 \notes{\section{Kendall's Notation\label{sec:kendall}}}
 
@@ -265,7 +265,7 @@ For different systems, the birth rate and death rate will differ. We will first 
 \notes{From Kendall's notation (Section\  \ref{sec:kendall}) we know that in an $M/M/1$ that the arrivals occur as a Poisson process, and service times are exponentially distributed. This implies a birth death process with constant birth rate $\lambda_{k}=\lambda$ (from the Poisson process) and constant death rate (from the exponentially distributed service times) $\mu_{k}=\mu$. We now give a worked example showing how the stationary distribution is derived using detailed balance. The first step is to draw the state diagram.
 The state diagram highlights several points.}
 
-\notes{\figure{\includepng{\diagramsDir/npa/stateMM1}{100%}}{State diagram for $M/M/1$ queue.}{stateMM1}}
+\notes{\figure{\includepng{\diagramsDir/npa/stateMM1}{99%}}{State diagram for $M/M/1$ queue.}{stateMM1}}
 
 \notes{1. There are no transitions to a state below 0.
 2. There is no maximum value for the state shown, this implies that $k$ is unbounded.
@@ -380,7 +380,7 @@ $$
 
 \notes{In the first lab you will run a discrete simulation of an $M/M/1$ queue. A discrete simulation for these queues is easy to run because it takes the form of a Markov chain. The state diagram for this chain is shown in Figure\  \ref{cap:discreteMM1}.The simulation consists of a loop over discrete time steps. For each time step there are three possible events: the state of the system increases by one; the state of the system decreases by one and the state of the system stays the same. Modelling the queue is therefore a simple matter of testing which of these outcomes is true.}
 
-\notes{\figure{\includepng{\diagramsDir/npa/discreteMM1State}{100%}}{State diagram for the discrete version of the $M/M/1$ queue.}{cap:discreteMM1}}
+\notes{\figure{\includepng{\diagramsDir/npa/discreteMM1State}{99%}}{State diagram for the discrete version of the $M/M/1$ queue.}{cap:discreteMM1}}
 
 \notes{\figure{\includepng{\diagramsDir/npa/probOutcome}{80%}}{Testing for one of three outcomes. Generate a random number between 0 and 1 (in Python, `numpy.random.random()`), see where the result lies on the line above. If it is less than $P\left(b\right)$ then state of queue increases by 1, if it is greater than $P\left(b\right)$ but less than $P\left(b\right)+P\left(d\right)$ *and the queue is not empty* then state of queue decreases by one, otherwise queue state stays the same.}{probOutcome}}
 

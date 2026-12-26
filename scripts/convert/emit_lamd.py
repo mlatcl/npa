@@ -575,7 +575,8 @@ def figure_lamd(filename: str, width_frac: str | None, caption: str, label: str)
     pct = "80%"
     if width_frac:
         try:
-            pct = f"{int(float(width_frac) * 100)}%"
+            # LaMD's PDF route reads "100%" as 0.100\\textwidth.
+            pct = f"{min(99, int(float(width_frac) * 100))}%"
         except ValueError:
             pass
     cap = latex_inline_to_md(caption) or stem
