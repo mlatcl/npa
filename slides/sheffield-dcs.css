@@ -280,28 +280,58 @@
 .reveal ol {
     margin-left: 0 !important;
     padding-left: 0;
-    line-height: 1.55;
+    line-height: 1.45;
 }
 
-.reveal ul {
-    list-style: none;
+.reveal ul,
+.reveal ul ul,
+.reveal ol ul {
+    list-style: none !important;
 }
 
-.reveal ul li {
+.reveal ol {
+    padding-left: 1.5em;
+}
+
+.reveal ul > li {
     position: relative;
-    padding-left: 0;
+    padding-left: 1.1em;
     margin-bottom: 0.4em;
 }
 
-.reveal ul li::before {
+.reveal ol > li {
+    margin-bottom: 0.4em;
+}
+
+/* The marker is out of the flow so that an item holding a paragraph and an
+   equation still starts on the marker's line. */
+.reveal ul > li::before {
     content: '';
-    display: inline-block;
+    position: absolute;
+    left: 0;
+    top: 0.55em;
     width: 0.42em;
     height: 0.42em;
-    margin-right: 0.55em;
     border-radius: 0;
     background: #CC0000;
-    vertical-align: 0.12em;
+}
+
+.reveal li > p {
+    margin: 0 0 0.3em 0;
+}
+
+.reveal li ul,
+.reveal li ol {
+    font-size: 0.94em;
+    margin: 0.25em 0 0.25em 0 !important;
+}
+
+.reveal ul ul > li::before {
+    background: #5C7FA3;
+}
+
+.reveal ol ol {
+    list-style-type: lower-alpha;
 }
 
 /* -- Blockquotes ---------------------------------------------------------- */
@@ -373,20 +403,20 @@
 /* -- Tables --------------------------------------------------------------- */
 .reveal table {
     border-collapse: collapse;
-    font-size: 0.8em;
+    font-size: 0.74em;
     color: #111111;
 }
 
 .reveal table th {
     background: #5C7FA3;
     color: #ffffff;
-    padding: 0.4em 0.8em;
+    padding: 0.4em 0.65em;
     font-weight: 700;
     border: 1px solid #5C7FA3;
 }
 
 .reveal table td {
-    padding: 0.35em 0.8em;
+    padding: 0.35em 0.65em;
     border: 1px solid #D5DCE4;
 }
 
@@ -399,6 +429,8 @@
     overflow-y: auto !important;
     height: 100% !important;
     top: 0 !important;
+    padding-top: 4.2rem !important;  /* clear the crest */
+    box-sizing: border-box;
     text-align: left;
 }
 
