@@ -10,7 +10,7 @@ In these first two chapters we will introduce the background for the material wh
 \notes{\section{Early Milestones}}
 
 \notes{Perhaps the first major development in telecommunications was *the telegraph*. **Samuel F. B. Morse** developed ideas for the electrical telegraph which exploited the relationship between magnetism and electricity. His first working system sent a short message from Baltimore to Washington D.C. (two cities that are conveniently close together!). It was sent on May 24th, 1844: `What hath God wrought?'. Ten years later 23,000 miles of wire across the United States.
-At the time, a key limitation of the telegraph was that it only provided one channel per wire for communication. Work in using a single wire for multiple channels (multiplexing) indirectly led to the invention of *the telephone*which was patented by **Alexander Graham Bell** (1847-1922) in March 7th, 1876.
+At the time, a key limitation of the telegraph was that it only provided one channel per wire for communication. Work in using a single wire for multiple channels (multiplexing) indirectly led to the invention of *the telephone* which was patented by **Alexander Graham Bell** (1847-1922) in March 7th, 1876.
 
 $$
 \begin{aligned}
@@ -43,7 +43,7 @@ Erlang's contribution was to provide theoretical studies of these networks which
 \notes{The Advanced Research Projects Agency (ARPA) funded a network that actually implemented these ideas. In 1969 the ARPA network connected four nodes at the University of California, Los Angeles (UCSB); the Stanford Research Institute; the University of California, Santa Barbara (UCSB) and the University of Utah. By 1975 (see Figure\  \ref{cap:arpaNet1975}) the network had expanded to cover most of the major universities (61 nodes) in the U.S. as well as a node at University College London in the U.K..
 ARPANET was the first network for computer communications, it was restricted to non-commercial use and funded by ARPA and NSF until 1990. With the increase in communication, protocols became far more important. Just as spellings of European languages became standardised after the introduction of the the printing press communication protocols also became more prevalent. Telnet and file transfer protocols (FTP) were developed in 1971, but perhaps the most important protocol developed at that time was the transmission control protocol (TCP) developed in the mid-seventies by **Vinton G. Cerf** (1943-) and **Robert E. Kahn** (1938-) [@Cerf:packet74]. These protocols allow interconnection between networks thereby enabling the formation of the internet.}
 
-\figure{\includepng{\diagramsDir/npa/1975_net_map}{100%}}{The ARPANET in 1975, image courtesy of the Computer History Museum, [http://www.computerhistory.org](http://www.computerhistory.org). Some abbreviations: UCB - University of California at Berkeley; UCSD - University of California at San Diego; UCLA - University of California at Los Angeles; PDP-XX - the PDP machines were early mini-computers made by DEC with a price tag of around $20,000. The machines starting with 360 and 370 are IBM mainframe machines. Note the transatlantic link to London and the link over the Pacific to Hawaii. There are 61 nodes in total on this network.}{cap:arpaNet1975}
+\notes{\figure{\includepng{\diagramsDir/npa/1975_net_map}{99%}}{The ARPANET in 1975, image courtesy of the Computer History Museum, [http://www.computerhistory.org](http://www.computerhistory.org). Some abbreviations: UCB - University of California at Berkeley; UCSD - University of California at San Diego; UCLA - University of California at Los Angeles; PDP-XX - the PDP machines were early mini-computers made by DEC with a price tag of around $20,000. The machines starting with 360 and 370 are IBM mainframe machines. Note the transatlantic link to London and the link over the Pacific to Hawaii. There are 61 nodes in total on this network.}{cap:arpaNet1975}}
 
 \notes{\subsection{The Internet}}
 
@@ -51,12 +51,12 @@ ARPANET was the first network for computer communications, it was restricted to 
 By 1990 when ARPANET was formally shutdown it had grown to 300,000 hosts and connected countries across the globe, it evolved into the NSFNet which became the backbone of the internet. In 1991 the internet was opened to commercial traffic, the commercialisation of the internet in combination with the invention of the hyper-text markup language (HTML) and universal resource locaters (URL) by **Tim Berners-Lee** (1955-) formed the foundations of the modern internet.}
 
 \speakernotes{\begin{itemize}
-    \item Design and analysis of networks.
-    \item Queues arise in a variety of IT scenarios.
-    \begin{itemize}
-      \item cashpoints, supermarkets, call centres *etc*..
-    \end{itemize}
-    \item The principles we teach cover all these scenarios.
+\item Design and analysis of networks.
+\item Queues arise in a variety of IT scenarios.
+\begin{itemize}
+\item cashpoints, supermarkets, call centres *etc*..
+\end{itemize}
+\item The principles we teach cover all these scenarios.
   \end{itemize}}
 
 \notes{\section{Practical Considerations}}
@@ -69,21 +69,21 @@ By 1990 when ARPANET was formally shutdown it had grown to 300,000 hosts and con
 \notes{These are important because resources are finite, there are limitations on the available bandwidth, processor speeds and memory.}
 
 \speakernotes{\begin{itemize}
-    \item In our analysis we should consider:
-    \begin{enumerate}
-      \item **Design Issues**:
-      \begin{itemize}
-        \item how much memory? should we allow for?
-        \item How much bandwidth?
-        \item How much processing power?
-      \end{itemize}
-      \item **Quality Issues**:
-      \begin{itemize}
-        \item Average delay for end users.
-        \item The worst case delay.
-        \item Will the system to drop packets?
-      \end{itemize}
-    \end{enumerate}
+\item In our analysis we should consider:
+\begin{enumerate}
+\item **Design Issues**:
+\begin{itemize}
+\item how much memory? should we allow for?
+\item How much bandwidth?
+\item How much processing power?
+\end{itemize}
+\item **Quality Issues**:
+\begin{itemize}
+\item Average delay for end users.
+\item The worst case delay.
+\item Will the system to drop packets?
+\end{itemize}
+\end{enumerate}
   \end{itemize}}
 
 \notes{\section{Terminology}}
@@ -98,7 +98,7 @@ Each of the following six criteria/characteristics of a session may need to be c
 
 \notes{1. **Message arrival rate**. We can seek to model the arrivals as: *Poisson arrivals*, *deterministic arrivals*, *uniform arrivals* or as coming from a more general class of distributions.
 2. **Session holding time**: The length of a session.
-3. **Expected message length** and **length distribution**, message lengths can be modelled as *exponential distributions*,*uniform length*.
+3. **Expected message length** and **length distribution**, message lengths can be modelled as *exponential distributions*, *uniform length*.
 4. **Allowable delay** - acceptable expected delays vary. The acceptable delay is low for VoIP and quite high for FTP.
 5. **Reliability** - FTP *must* be error free but VoIP can have some bit errors or packet loss without major consequences.
 6. **Message and packet ordering** - Some sessions will require that the packets arrive in the order they are sent: for example database requests.}
@@ -109,10 +109,10 @@ Each of the following six criteria/characteristics of a session may need to be c
 
 \notes{In our review of the history of communication networks, we have already met two distinct kinds of network.}
 
-\notes{* **{Circuit~Switching:}** used for telephone routing. Guarantees an open `channel' between two peers.
-* **{Packet~Switching}** or Store and Forward Switching: used for data. May operate via
-* **{Dynamic~Routing}** Each packet of the message moves through the network independently.
-* **{Virtual~Circuit~}** Routing A fixed path through the network is provided for the entire message.}
+\notes{* **Circuit Switching:** used for telephone routing. Guarantees an open `channel' between two peers.
+* **Packet Switching** or Store and Forward Switching: used for data. May operate via
+* **Dynamic Routing** Each packet of the message moves through the network independently.
+* **Virtual Circuit Routing** A fixed path through the network is provided for the entire message.}
 
 \notes{The character of the two approaches are quite different.}
 
@@ -129,58 +129,65 @@ In a circuit switching network, the sum of rates for all sessions using a link c
 
 \notes{Alice and Bob both have telephone lines. Alice decides to call Bob using the phone line. Here the make use of a circuit switching network provided by their telephone supplier (Figure\  \ref{cap:circuitSwitch}). The session dominates both phone lines preventing use by other `clients'.}
 
-\figure{\includepng{\diagramsDir/npa/aliceBobCircuit}{70%}}{A simple circuit switching network connecting Alice and Bob.}{cap:circuitSwitch}
+\notes{\figure{\includepng{\diagramsDir/npa/aliceBobCircuit}{70%}}{A simple circuit switching network connecting Alice and Bob.}{cap:circuitSwitch}}
 
 \notes{Alternatively Alice and Bob use MSN messenger to communicate (either via voice or typing), and Bob's friend Carol shares his fixed land line connection to access David's web server (Figure\  \ref{cap:packetSwitch}).}
 
-\figure{\includepng{\diagramsDir/npa/aliceBobPacket}{70%}}{A simple packet switching network connecting Alice, Bob, Carol and David.}{cap:packetSwitch}
+\notes{\figure{\includepng{\diagramsDir/npa/aliceBobPacket}{70%}}{A simple packet switching network connecting Alice, Bob, Carol and David.}{cap:packetSwitch}}
 
-\notes{Now the fixed land line is managed by some form of router in the local area network in Bob's house. The advantage is that Bob and Carol may both use the land line for communication the disadvantage is that if the land line becomes congested *e.g.* as a result of Carol downloading a large file from David's web server, Bob will notice a variable delay (delays also occur with circuit switching but they are known as transmission delays and should be of fixed length) in his communication with Alice due to queueing occurring at his Internet Service Provider and in his LAN's router. This can be particularly irritating for voice conversation, as anyone who has used MSN messenger for voice communication over a low bandwidth channel will attest.}
+\notes{Now the fixed land line is managed by some form of router in the local area network in Bob's house. The advantage is that Bob and Carol may both use the land line for communication the disadvantage is that if the land line becomes congested *e.g.*  as a result of Carol downloading a large file from David's web server, Bob will notice a variable delay (delays also occur with circuit switching but they are known as transmission delays and should be of fixed length) in his communication with Alice due to queueing occurring at his Internet Service Provider and in his LAN's router. This can be particularly irritating for voice conversation, as anyone who has used MSN messenger for voice communication over a low bandwidth channel will attest.}
 
 \notes{\section{The Layered Model}}
 
 \notes{We now review the layered model for TCP/IP networks, you are referred to Tanenbaum (4th Edition pg. 41) for more details.}
 
-\figure{\includepng{\diagramsDir/npa/layeredModel}{70%}}{A schematic of the Layered model for TCP/IP networks.}{layeredModel}
+\notes{\figure{\includepng{\diagramsDir/npa/layeredModel}{70%}}{A schematic of the Layered model for TCP/IP networks.}{layeredModel}}
 
 \notes{The traditional OSI Reference model contains seven layers which reflect in a network how communication occurs at different layers using different protocols. By way of reviewing the TCP model we introduce a layered representation of the TCP/IP model which underlies the internet. As we mentioned above TCP/IP was introduced in 1974 as a standard which interconnects between networks. This is achieved through the Internet Protocol. The TCP/IP reference model is much more compact and will serve as a useful reminder.}
 
-\notes{* **{Application~Layer}** This layer represents the interface to the user and consists of applications which are commonly used by users. As well as the examples in the diagram packetised voice communications, electronic news, HTTP and its secure variants etc.
-* **{The~Transport~}** Layer The layer above the internet layer is known as the transport layer and contains two protocols. The Transmission Control Protocol (TCP) allows applications to communicate in a lossless manner, *i.e.*any packets which are dropped are retransmitted. It also implements flow control in an effort to prevent network congestion and reorders arrivals at the destination. The User Datagram Protocol (UDP) is an unreliable protocol for applications which wish to provide their own sequencing and flow control (e.g. voice transmission or video).
-* **{The~Internet~}** Layer The key to the success of TCP/IP is the Internet Protocol. Its objective is to allow the interfacing of different networks by allowing hosts to place packets on any network and enabling them to travel to any other network.}
+\notes{* **Application Layer** This layer represents the interface to the user and consists of applications which are commonly used by users. As well as the examples in the diagram packetised voice communications, electronic news, HTTP and its secure variants etc.
+* **The Transport Layer** The layer above the internet layer is known as the transport layer and contains two protocols. The Transmission Control Protocol (TCP) allows applications to communicate in a lossless manner, *i.e.* any packets which are dropped are retransmitted. It also implements flow control in an effort to prevent network congestion and reorders arrivals at the destination. The User Datagram Protocol (UDP) is an unreliable protocol for applications which wish to provide their own sequencing and flow control (e.g. voice transmission or video).
+* **The Internet Layer** The key to the success of TCP/IP is the Internet Protocol. Its objective is to allow the interfacing of different networks by allowing hosts to place packets on any network and enabling them to travel to any other network.}
 
 \notes{\section{Communication Media}}
 
 \notes{Circuit switching networks may share a communication line but this is done through multiplexing where a fixed proportion of the communication channel is dedicated to the session. The multiplexing may be time division multiplexing or frequency division multiplexing. The former splits the communication channel into time slots and allocates each to a different session, the latter uses different portions of the frequency bandwidth for each channel. Both are not 100% efficient (time multiplexing requires a small amount of time for switching to occur, and frequency division multiplexing requires a small `buffer' band of frequencies between each session. Packet switching networks dedicate communication bandwidth to each channel as required. In a simple `first in, first out' (FIFO) system, packets arrive and, if the queue is empty, they are transmitted. Otherwise they are stored and await their turn for transmission. Thus there are two delays: a queueing delay and a transmission delay. The queueing delay is variable, whilst the transmission delay will be fixed and given by the packet length multiplied by the transmission rate of the channel.
 \footnote{Also known as `first come, first served' (FCFS).}
-Radio transmission is a communication medium which dates back to Marconi. Transmission may occur across several bandwidths. Traditionally radio broadcast occurs through frequency division multiplexing. Radio communication involves taking turns to communicate over the channel (half-duplex). The most basic wireless packet networks (*e.g.*ALOHA) used one channel to broadcast their packets over. Delays may occur due to collisions. A collision is when two systems both attempt to communicate on the same channel at the same time. Both packets are then lost and such losses need to be detected.
-Similar principles occur for *e.g.* thinwire Ethernet, in this case the communication medium is a coaxial cable.}
+Radio transmission is a communication medium which dates back to Marconi. Transmission may occur across several bandwidths. Traditionally radio broadcast occurs through frequency division multiplexing. Radio communication involves taking turns to communicate over the channel (half-duplex). The most basic wireless packet networks (*e.g.* ALOHA) used one channel to broadcast their packets over. Delays may occur due to collisions. A collision is when two systems both attempt to communicate on the same channel at the same time. Both packets are then lost and such losses need to be detected.
+Similar principles occur for *e.g.*  thinwire Ethernet, in this case the communication medium is a coaxial cable.}
 
 \notes{\section{The Road Ahead}}
 
-\notes{* **{Probability~Review}** Review of probability theory.
-* **{Simple~Queueing~}** models Simple models of queues based on probability theory. Little's formula, $M/M/1$ queue, $M/M/\infty$, $M/M/m$, $M/M/m/m$ and $M/G/1$.
-* **{Simulation}** Simulation of queueing systems.}
+\notes{* **Probability Review** Review of probability theory.
+* **Simple Queueing models** Simple models of queues based on probability theory. Little's formula, $M/M/1$ queue, $M/M/\infty$, $M/M/m$, $M/M/m/m$ and $M/G/1$.
+* **Simulation** Simulation of queueing systems.}
 
 \notes{## Examples}
 
-\notes{1. As a simple example let's consider a database (perhaps MySQL). We are constructing it from existing parts. We have two CPU/motherboard systems and two separate disk systems, their expected characteristics are shown in Table\  \ref{cap:SQLserver}. Which should we match with which? Are we better off building one faster system and one slower system? Or should we build two systems that have a similar performance?
+\notes{1. As a simple example let's consider a database (perhaps MySQL). We are constructing it from existing parts. We have two CPU/motherboard systems and two separate disk systems, their expected characteristics are shown in Table\  1. Which should we match with which? Are we better off building one faster system and one slower system? Or should we build two systems that have a similar performance?
   
-  % empty table}
+  
+| CPU System | Expected Service Time/ms | Disk System | Expected Service Time/ms |
+| --- | --- | --- | --- |
+| A | 423 | 1 | 215 |
+| B | 210 | 2 | 390 |
+
+
+  Table 1: Average times for a fictional database server for three different cases.}
 
 \speakernotes{\begin{itemize}
-      \item You are starting an e-commerce company.
-      \item You have a tight budget.
-      \item You have:
-      \begin{itemize}
-      \end{itemize}
-      \item Which should you combine to make your two servers?
-    \end{itemize}
+\item You are starting an e-commerce company.
+\item You have a tight budget.
+\item You have:
+\begin{itemize}
+\end{itemize}
+\item Which should you combine to make your two servers?
+\end{itemize}
 
 $$
 \begin{aligned}
-        \item two disk systems (1 & 2).
-        \item two CPU systems (A & B).
+\item two disk systems (1 & 2).
+\item two CPU systems (A & B).
 \end{aligned}
 $$
 

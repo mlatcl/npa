@@ -1,7 +1,7 @@
 \ifndef{npaGenNotesErlangLoss}
 \define{npaGenNotesErlangLoss}
 
-\figure{\includepng{\diagramsDir/npa/erlangLossFlowChart}{80%}}{Flow chart of the Erlang Loss System.}{cap:erlangLossFlowChart}
+\notes{\figure{\includepng{\diagramsDir/npa/erlangLossFlowChart}{80%}}{Flow chart of the Erlang Loss System.}{cap:erlangLossFlowChart}}
 
 \notes{The system is a limited capacity system. The maximum number in the system is $m$ which means the maximum queue size is zero because there are $m$ servers. In the diagram it shows the offered load is $a$, while the carried load, $a^{\prime}$, is less than $a$ because some packets are rejected, just as they were for the $M/M/1/m$ queue.}
 
@@ -10,7 +10,7 @@
 \notes{The system is shown as a flow chart in Figure\  \ref{cap:erlangLossFlowChart}. The Erlang loss system may be analysed as a birth-death process with birth rate 
 
 $$
-\lambda_{k}=\left\{ \begin{array}{cc}
+\lambda_{k}=\left\lbrace \begin{array}{cc}
 \lambda & k=0,1,\dots,m-1\\
 0 & k\geq m\end{array}\right.
 $$
@@ -18,23 +18,22 @@ $$
  and death rate 
 
 $$
-\mu_{k}=\left\{ \begin{array}{cc}
+\mu_{k}=\left\lbrace \begin{array}{cc}
 k\mu & k=0,1,\dots,m\\
 0 & k>m\end{array}\right.
 $$
 
- *Note: when*$k>m$*, it doesn't matter what*$\mu_{k}$*is as we never reach this state.*}}}
+ *Note: when* $k>m$*, it doesn't matter what* $\mu_{k}$ *is as we never reach this state.*}
 
 \notes{\subsection{State Diagram}}
 
-\figure{\includepng{\diagramsDir/npa/erlangLoss}{100%}}{Markov chain for the Erlang loss system, $M$/$M$/$m$/$m$}{erlangLoss}
+\notes{\figure{\includepng{\diagramsDir/npa/erlangLoss}{99%}}{Markov chain for the Erlang loss system, $M$/$M$/$m$/$m$}{erlangLoss}}
 
 \notes{The offered load, $a=\frac{\lambda}{\mu}$, is again dimensionless with units of Erlangs, however to compute the carried load we will first have to determine what the probability of a customer being blocked is.}
 
 \notes{\section{Steady State Probabilities}}
 
 \notes{When the system's state, $k$, is less than or equal to the number of servers we have boundary flow as in Figure\  \ref{cap:flowAtBoundaryMMmm}, which leads to the following balance equation
-    
 
 $$
 \lambda P\left(k-1\right)=k\mu P\left(k\right).
@@ -42,7 +41,7 @@ $$
 
 }
 
-\figure{\includepng{\diagramsDir/npa/boundaryFlowMMinf}{40%}}{Flow rates at a boundary.}{cap:flowAtBoundaryMMmm}
+\notes{\figure{\includepng{\diagramsDir/npa/boundaryFlowMMinf}{40%}}{Flow rates at a boundary.}{cap:flowAtBoundaryMMmm}}
 
 \notes{As a result, for $k=0\dots m$ we may write
 
@@ -50,7 +49,7 @@ $$
 P\left(k\right)=\frac{\lambda}{k\mu}P\left(k-1\right).\label{eq:PkForkLessThanM}
 $$
 
-    In contrast to the $M/M/m$ queue, the system state cannot go above $m$ so we have no need to consider the region where $k>m$. Substituting in the offered load for $\frac{\lambda}{\mu}$ we have,
+In contrast to the $M/M/m$ queue, the system state cannot go above $m$ so we have no need to consider the region where $k>m$. Substituting in the offered load for $\frac{\lambda}{\mu}$ we have,
 
 $$
 \begin{aligned}
@@ -87,7 +86,7 @@ $$
 P\left(k\right)=\frac{\frac{a^{k}}{k!}}{\sum_{n=0}^{m}\frac{a^{n}}{n!}}.
 $$
 
- *Note if*$m\rightarrow\infty$*we recover the* $M/M/\infty$*queue as we would expect.*}
+ *Note if* $m\rightarrow\infty$ *we recover the* $M/M/\infty$ *queue as we would expect.*}
 
 \notes{\section{Probability of Blocking}}
 
@@ -99,9 +98,9 @@ $$
 
 We have already discussed for the Erlang C system the problems of computing this quantity on a computer. They may be resolved in much the same way through computation in $\log$ space. Again we will turn to curves for use in exam questions and exercises. Erlang B curves plot the blocking probability for different numbers of servers as a function of the offered load.}
 
-\figure{\includepng{\diagramsDir/npa/erlangBCurves0to20}{100%}}{Erlang B curves.}{erlangBCurves0to20}
+\notes{\figure{\includepng{\diagramsDir/npa/erlangBCurves0to20}{99%}}{Erlang B curves.}{erlangBCurves0to20}}
 
-\figure{\includepng{\diagramsDir/npa/erlangBCurves0to100}{100%}}{Erlang B curves.}{erlangBCurves0to100}
+\notes{\figure{\includepng{\diagramsDir/npa/erlangBCurves0to100}{99%}}{Erlang B curves.}{erlangBCurves0to100}}
 
 \notes{\section{Carried Load and Utilization Factors}}
 
@@ -137,8 +136,8 @@ where $P\left(m\right)$ is the blocking probability. This has effects when study
 2. For a blocking probability of 0.01, what is the number of trunks needed for 6 Erlangs of offered load?
 3. For a blocking probability of 0.01, what is the number of trunks needed for 18 Erlangs?
 4. Comment on the increase in load compared to the increase in the number of trunks.
-5. **Example**$M/M/m/n$. This example is from the Exam paper in 2002-3.
-      A call centre employs thirty operators selling tickets for a major sporting event. The call centre has sixty lines in total. When all operators are active new calls are placed in a queue for the first available operator. The call centre is to be modelled as an $M/M/m/n$ queue, *i.e.* a queue in which there are $m$ servers and a maximum state of $n$.
+5. **Example** $M/M/m/n$. This example is from the Exam paper in 2002-3.
+  A call centre employs thirty operators selling tickets for a major sporting event. The call centre has sixty lines in total. When all operators are active new calls are placed in a queue for the first available operator. The call centre is to be modelled as an $M/M/m/n$ queue, *i.e.*  a queue in which there are $m$ servers and a maximum state of $n$.
 6. Draw a state diagram representing the queueing system.
 7. Write down the detailed balance equations for the two cases where the queue state $k<m$ and when $m\leq k<n$.
 8. For each of the two cases outlined in the previous part write down the steady state distribution as a function of $P\left(0\right)$, the probability of the system being empty.
@@ -169,12 +168,10 @@ The 30 trunk system is thus more efficient. This explains why it is cheaper to c
 }{0}}
 
 \notes{\answer{
-\subsection*{Answer}
 State diagram for $M/M/m/n$ queue.
 }{0}}
 
 \notes{\answer{
-\subsection*{Answer}
 When the system's state, $k$, is less than or equal to the number of servers we have boundary flow as in Figure\  \ref{cap:flowAtBoundaryMMma},which leads to the following balance equation 
 
 $$
@@ -187,17 +184,7 @@ $$
 P\left(k\right)=\frac{\lambda}{k\mu}P\left(k-1\right).\label{eq:PkForPartAExercise}
 $$
 
-}
-
-}
-
-\figure{\includepng{\diagramsDir/npa/boundaryFlowMMinf}{40%}}{boundaryFlowMMinf}{boundaryFlowMMinf}
-
-\notes{
-
-\notes{
-
-\label{cap:flowAtBoundaryMMma}
+\figure{\includepng{\diagramsDir/npa/boundaryFlowMMinf}{40%}}{Flow rates at a boundary.}{cap:flowAtBoundaryMMma}
 
 The detailed balance for this case is
 
@@ -214,7 +201,6 @@ $$
 }{0}}
 
 \notes{\answer{
-\subsection*{Answer}
 From Detailed Balance we may write
 
 $$
@@ -282,15 +268,14 @@ $$
  thus we can write 
 
 $$
-P\left(k\right)=\left\{ \begin{array}{cc}
+P\left(k\right)=\left\lbrace \begin{array}{cc}
 P\left(0\right)\frac{a^{k}}{k!}, & k\leq m\\
 P\left(0\right)\frac{a^{k}}{m^{k-m}m!} & k>m\end{array}\right.
 $$
 
-}{0}}}
+}{0}}
 
 \notes{\answer{
-\subsection*{Answer}
 Once again we can compute  $P\left(0\right)$  through normalisation 
 
 $$

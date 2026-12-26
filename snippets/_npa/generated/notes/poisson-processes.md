@@ -7,7 +7,7 @@
 Various systems are modelled with probabilistic processes. For example, the *Wiener process* is the process behind Brownian motion. Stock market data is often modelled as a stochastic process. For example the Black-Scholes formula assumes that the logarithm of the stock market data can be modelled as a Wiener Process.
 We will base our definition of a random process on that given by [@Chan:performance00].}
 
-\notes{* **{A~random~}** process May be defined as a *random function* which, for a particular value, is a random quantity.}
+\notes{* **A random process** May be defined as a *random function* which, for a particular value, is a random quantity.}
 
 \notes{\section{Poisson Process\label{sec:poissonProcess}}}
 
@@ -44,17 +44,17 @@ Which is the expected number of arrivals at a given time $t$. The parameter $\la
 \notes{The first property we will consider is superposition of Poisson flows. It is a property of a Poisson process that if we combine $N$ independent processes with rates $\lambda_{1},\lambda_{2},\dots,\lambda_{N}$ together the resulting process is also a Poisson process with a combined rate, $\lambda$, equal to the sum of each of the input rates: $\lambda=\sum_{n=1}^{N}\lambda_{n}$. This is shown pictorially in Figure\  \ref{cap:poissonSuperposition}.
 \footnote{Two variables $x$ and $y$ are independent if their joint distributions are equal to the product of their marginal distributions $P\left(x,y\right)=P\left(x\right)P\left(y\right)$.}}
 
-\figure{\includepng{\diagramsDir/npa/sumPoisson}{60%}}{If independent Poisson processes form a single traffic flow overall process is a Poisson with a rate that s the sum of the rates of the separate processes.}{cap:poissonSuperposition}
+\notes{\figure{\includepng{\diagramsDir/npa/sumPoisson}{60%}}{If independent Poisson processes form a single traffic flow overall process is a Poisson with a rate that s the sum of the rates of the separate processes.}{cap:poissonSuperposition}}
 
 \notes{\subsection{Decomposition of Poisson Flow}}
 
 \notes{Just as Poisson processes can be combined to obtain a higher rate Poisson process, they can also be decomposed to obtain lower rate Poisson processes. Assume we have one input channel where arrivals are occurring with a Poisson process with rate $\lambda$. This channel then splits into $N$ separate output channels. Each input arrival is then *independently* assigned to output channel $n$ with probability $P\left(n\right)$. In this case the output channels then behave like Poisson processes with rates given by $\lambda_{n}=P\left(n\right)\lambda$. This is shown in Figure\  \ref{cap:decompositionPoisson}.}
 
-\figure{\includepng{\diagramsDir/npa/decomposePoisson}{80%}}{If a single Poisson process with rate $\lambda$ is switched to different output channels, with each arrival being switched to channel $n$ with probability $P\left(n\right)=\lambda_{n}/\lambda$, each output channel will be a Poisson process with rate $\lambda_{n}$.}{cap:decompositionPoisson}
+\notes{\figure{\includepng{\diagramsDir/npa/decomposePoisson}{80%}}{If a single Poisson process with rate $\lambda$ is switched to different output channels, with each arrival being switched to channel $n$ with probability $P\left(n\right)=\lambda_{n}/\lambda$, each output channel will be a Poisson process with rate $\lambda_{n}$.}{cap:decompositionPoisson}}
 
 \notes{\subsection{Independence of Arrivals\label{sub:poissonIndependence}}}
 
-\notes{Consider a single Poisson process, if we look within this process at two *disjoint* time intervals (*i.e.* periods of time that don't overlap). Assume we have $k_{1}$ arrivals in the first interval and $k_{2}$ arrivals in the second interval. The distribution of arrivals in the two intervals are independent of each other, *i.e.\ *$P\left(k_{1},k_{2}\right)=P\left(k_{1}\right)P\left(k_{2}\right)$.}
+\notes{Consider a single Poisson process, if we look within this process at two *disjoint* time intervals (*i.e.*  periods of time that don't overlap). Assume we have $k_{1}$ arrivals in the first interval and $k_{2}$ arrivals in the second interval. The distribution of arrivals in the two intervals are independent of each other, *i.e.\ * $P\left(k_{1},k_{2}\right)=P\left(k_{1}\right)P\left(k_{2}\right)$.}
 
 \notes{\subsection{Similarity of Arrival Distributions for Identical Intervals\label{sub:poissonSimilarities}}}
 
@@ -77,7 +77,7 @@ p\left(X\right)=\lambda e^{-\lambda X}.
 $$
 
  This is derived in the examples at the end of this chapter.
-Stating that interarrival times are distributed exponentially is equivalent to stating that arrivals occur as a Poisson process. We will therefore use these formulations interchangeably, *i.e.*when we state that the interarrival times for students registering at the Goodwin Sports centre is given by an exponential distribution with parameter $\lambda=2$ we are equivalently stating that these students are arriving according to a Poisson process with rate parameter $\lambda=2$.}
+Stating that interarrival times are distributed exponentially is equivalent to stating that arrivals occur as a Poisson process. We will therefore use these formulations interchangeably, *i.e.* when we state that the interarrival times for students registering at the Goodwin Sports centre is given by an exponential distribution with parameter $\lambda=2$ we are equivalently stating that these students are arriving according to a Poisson process with rate parameter $\lambda=2$.}
 
 \notes{\section{The Exponential Distribution}}
 
@@ -117,24 +117,24 @@ $$
 
 \notes{## Examples}
 
-\notes{1. **Superposition of Poisson processes.** There are three queues for registration of MSc students from different courses at the University of Sheffield. Students for the first course, Physics and Fine Art, arrive with a rate of 4 students per minute. Students for the second course, The Psychology of Sociology, arrive with a rate of 2 students per minute and students for the third course, Computer Science and Aromatherapy arrive with a rate of 5 students a minute.
-  Assuming the student arrivals are independent and occur as a Poisson process what is the probability that after 15 minutes there have been **a)** 90 student arrivals? **b)**180 arrivals?
-2. **Example of Poisson Decomposition.** There is one registration for all MSc courses. Students arrive in the hall and are assigned to registration desks according to the first letter of their surname. Desk 1 ($d=1)$takes students with names from A-G, desk 2 ($d=2$) from H-M, desk 3 ($d=3$) from N to S and desk 4 ($d=4$) from R to Z.
+\notes{1. **Superposition of Poisson processes.**  There are three queues for registration of MSc students from different courses at the University of Sheffield. Students for the first course, Physics and Fine Art, arrive with a rate of 4 students per minute. Students for the second course, The Psychology of Sociology, arrive with a rate of 2 students per minute and students for the third course, Computer Science and Aromatherapy arrive with a rate of 5 students a minute.
+  Assuming the student arrivals are independent and occur as a Poisson process what is the probability that after 15 minutes there have been **a)** 90 student arrivals? **b)** 180 arrivals?
+2. **Example of Poisson Decomposition.**  There is one registration for all MSc courses. Students arrive in the hall and are assigned to registration desks according to the first letter of their surname. Desk 1 ($d=1)$takes students with names from A-G, desk 2 ($d=2$) from H-M, desk 3 ($d=3$) from N to S and desk 4 ($d=4$) from R to Z.
   Surnames are distributed amongst these four categories with the following probability distribution:
   
 | $d$ | 1 | 2 | 3 | 4 |
 | --- | --- | --- | --- | --- |
 | $P\left(d\right)$ | $0.20$ | $0.27$ | $0.25$ | $0.28$ |
 
-  Assuming the students arrive *independently* of their surname as a Poisson process at a rate of 10 students per minute what is the probability that **a)**after 5 minutes 5 students have arrived at desk 1? **b)** after 10 minutes 20 students have arrived at desk 4?
-3. **Interarrival times for the Poisson process.**In Figure\  \ref{cap:poissonInterArrival} we show different arrival times, $T_{1},\dots,T_{n}$ for the process. You can think of these as the arrival times of the buses.
+  Assuming the students arrive *independently* of their surname as a Poisson process at a rate of 10 students per minute what is the probability that **a)** after 5 minutes 5 students have arrived at desk 1? **b)** after 10 minutes 20 students have arrived at desk 4?
+3. **Interarrival times for the Poisson process.** In Figure\  \ref{cap:poissonInterArrival} we show different arrival times, $T_{1},\dots,T_{n}$ for the process. You can think of these as the arrival times of the buses.
   
   We are interested in computing the distribution of the variables  $X_{i}=T_{i}-T_{i-1}$ : the times between bus arrivals. In this example you will derive this PDF for the interarrival times .}
 
-\figure{\includepng{\diagramsDir/npa/interArrivals}{60%}}{For a Poisson process, this figure shows the times of the arrivals, $T_{n}$, and the interarrival times, $X_{n}$.}{cap:poissonInterArrival}
+\notes{\figure{\includepng{\diagramsDir/npa/interArrivals}{60%}}{For a Poisson process, this figure shows the times of the arrivals, $T_{n}$, and the interarrival times, $X_{n}$.}{cap:poissonInterArrival}}
 
 \notes{\answer{
-If the arrivals are independent and occur as a Poisson process, the rate of arrivals for all student is the sum of the rates for each course. $\lambda=4+2+5=11$. Now we simply evaluate (\ref{eq:process}) with $t=15$, $\lambda=11$ and **a)**$k=90$ giving 
+If the arrivals are independent and occur as a Poisson process, the rate of arrivals for all student is the sum of the rates for each course. $\lambda=4+2+5=11$. Now we simply evaluate (\ref{eq:process}) with $t=15$, $\lambda=11$ and **a)** $k=90$ giving 
 
 $$
 \begin{aligned}

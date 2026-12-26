@@ -1,17 +1,33 @@
 \ifndef{npaGenNotesProbabilityReview}
 \define{npaGenNotesProbabilityReview}
 
+\notes{| Terminology | Notation | Description |
+| --- | --- | --- |
+| Joint Probability | $P\left(X=x,Y=y\right)$ | ‘The probability that $X=x$ and $Y=y$’ |
+| Marginal Probability | $P\left(X=x\right)$ | ‘The probability that $X=x$ regardless of $Y$’ |
+| Conditional Probability | $P\left(X=x|Y=y\right)$ | ‘The probability that $X=x$ given that $Y=y$’ |}
+
+\notes{Table 2: The different basic probability distributions.}
+
 \notes{\section{A Pictorial Definition of Probability}}
 
 \notes{A solid understanding of the fundamentals of probability will be one of the keys to understanding the material in course. We will therefore quickly review what each of these distributions means with a simple pictorial demonstration. In Figure\  \ref{cap:aJointDistribution} we summarise the outcomes of a series of $N$ trials in a two dimensional graph.}
 
-\figure{\includepng{\diagramsDir/npa/probDiagram}{80%}}{Representation of joint and conditional probabilities. In this figure the crosses are the outcomes of the trials. They live in a discrete space of boxes given by the grid. The two events, $X$ and $Y$ are shown across the two axes of the plot.There six possible outcomes for event $X$, $X=1\dots6$, and five possible outcomes for event $Y$, $Y=1\dots5$. The small $n$s in the top left hand corner of each thick lined box denote how many crosses fall inside that box.}{cap:aJointDistribution}
+\notes{\figure{\includepng{\diagramsDir/npa/probDiagram}{80%}}{Representation of joint and conditional probabilities. In this figure the crosses are the outcomes of the trials. They live in a discrete space of boxes given by the grid. The two events, $X$ and $Y$ are shown across the two axes of the plot.There six possible outcomes for event $X$, $X=1\dots6$, and five possible outcomes for event $Y$, $Y=1\dots5$. The small $n$s in the top left hand corner of each thick lined box denote how many crosses fall inside that box.}{cap:aJointDistribution}}
 
 \notes{For Figure\  \ref{cap:aJointDistribution} the outcome of a trial is plotted on a two dimensional graph. We have drawn three further boxes on the graph (solid, dotted and dashed lines), each box is defined by the outcomes it covers. We have denoted the number of events in each box with a small $n$. Probabilities are defined in the limit as we take the number of trials $N$ to infinity.}
 
+\notes{| Terminology | Definition |
+| --- | --- |
+| Joint Probability | $\lim_{N\rightarrow\infty}\frac{n_{X=3,Y=4}}{N}=P\left(X=3,Y=4\right)$ |
+| Marginal Probability | $\lim_{N\rightarrow\infty}\frac{n_{X=5}}{N}=P\left(X=5\right)$ |
+| Conditional Probability | $\lim_{N\rightarrow\infty}\frac{n_{X=3,Y=4}}{n_{Y=4}}=P\left(X=3|Y=4\right)$ |}
+
+\notes{Table 3: Definition of probability distributions from Table\  2 in terms of the system depicted in Figure\  \ref{cap:aJointDistribution}.}
+
 \notes{\subsection{Notational Details}}
 
-\notes{Strictly speaking, when we write probability distributions we should write them out in full (*e.g.* for the joint distribution, $P\left(X=x,Y=y\right)$). However, in practice, we often use a shorthand notation: $P\left(x,y\right)$. This is convenient, but it can lead to confusion. It looks very much like we might write a multivariate function, *e.g.*$f\left(x,y\right)=\frac{x}{y}$. For a multivariate function though, $f\left(x,y\right)\neq f\left(y,x\right)$ in general. However, for our probability shorthand $P\left(x,y\right)=P\left(y,x\right)$ because $P\left(X=x,Y=y\right)=P\left(Y=y,X=x\right)$.
+\notes{Strictly speaking, when we write probability distributions we should write them out in full (*e.g.*  for the joint distribution, $P\left(X=x,Y=y\right)$). However, in practice, we often use a shorthand notation: $P\left(x,y\right)$. This is convenient, but it can lead to confusion. It looks very much like we might write a multivariate function, *e.g.* $f\left(x,y\right)=\frac{x}{y}$. For a multivariate function though, $f\left(x,y\right)\neq f\left(y,x\right)$ in general. However, for our probability shorthand $P\left(x,y\right)=P\left(y,x\right)$ because $P\left(X=x,Y=y\right)=P\left(Y=y,X=x\right)$.
 We have denoted the probability distribution with a capital $P$. In *these notes* we will use capital $P$s consistently to denote discrete distributions. Later, when we come on to continuous probability density functions, we will turn to small letters.}
 
 \notes{\section{Probability Rules}}
@@ -30,7 +46,7 @@ A similar result can be derived for the marginal and conditional distributions.}
 
 \notes{\subsection{The Sum Rule}}
 
-\notes{The sum rule describes how we can obtain a marginal distribution from the joint distribution. The distribution is called the marginal distribution because one of the variables in the joint distribution is*marginalised*, *i.e.* it is removed from the distribution (you can think of it being written in the margin). The marginal probability $P\left(y\right)$ is given by $\lim_{N\rightarrow\infty}\frac{n_{Y=y}}{N}$ and the joint distribution $P\left(x,y\right)$ is given by $\lim_{N\rightarrow\infty}\frac{n_{X=x,Y=y}}{N}$. Now we note (using Figure\  \ref{cap:aJointDistribution}) that $n_{Y=y}=\sum_{x}n_{X=x,Y=y}$, where the sum is over all possible values of $X$. We therefore find that
+\notes{The sum rule describes how we can obtain a marginal distribution from the joint distribution. The distribution is called the marginal distribution because one of the variables in the joint distribution is *marginalised*, *i.e.*  it is removed from the distribution (you can think of it being written in the margin). The marginal probability $P\left(y\right)$ is given by $\lim_{N\rightarrow\infty}\frac{n_{Y=y}}{N}$ and the joint distribution $P\left(x,y\right)$ is given by $\lim_{N\rightarrow\infty}\frac{n_{X=x,Y=y}}{N}$. Now we note (using Figure\  \ref{cap:aJointDistribution}) that $n_{Y=y}=\sum_{x}n_{X=x,Y=y}$, where the sum is over all possible values of $X$. We therefore find that
 
 $$
 \lim_{N\rightarrow\infty}\frac{n_{Y=y}}{N}=\lim_{N\rightarrow\infty}\sum_{x}\frac{n_{X=x,Y=y}}{N},
@@ -117,7 +133,7 @@ Here we have introduced a particular notation for the expectation, you will also
 
 \notes{\subsection{Expectations under a Simple Distribution}}
 
-\notes{Suppose that $X$ can be $0,\,1,$ or $2$ and $f\left(x\right)=x^{2}$. We define a distribution over $x$ in Table\  \ref{cap:simpleXDistribution}.
+\notes{Suppose that $X$ can be $0,\,1,$ or $2$ and $f\left(x\right)=x^{2}$. We define a distribution over $x$ in Table\  4.
 From the definition of an expectation we gave we can compute 
 
 $$
@@ -131,6 +147,13 @@ $$
 $$
 
 The expectation of $x$ under a distribution is known as the first moment of the distribution or its *mean*. The mean can be thought of as the `centre of probability mass' of the distribution. The expectation of $x^{2}$ is known as the second moment, it is normally used in combination with the mean to obtain the variance.}
+
+\notes{| $x$ | 0 | 1 | 2 |
+| --- | --- | --- | --- |
+| $P\left(x\right)$ | 0.2 | 0.5 | 0.3 |
+| $f\left(x\right)=x^{2}$ | 0 | 1 | 4 |}
+
+\notes{Table 4: Distribution over $x$ and associated values of $f\left(x\right)$.}
 
 \notes{\subsection{Variance}}
 
@@ -166,20 +189,26 @@ $$
 
 \notes{\subsection{The Poisson Distribution}}
 
-\notes{The Poisson distribution was first published by \textbf{Sim\i \'{e} on Denis Poisson} (1781-1840) in 1837. It is defined over the space of all non-negative integers. Since this set is countably infinite in size it is impossible to write all the numbers down that would define the distribution. The Poisson distribution is therefore defined as
+\notes{The Poisson distribution was first published by **Siméon Denis Poisson** (1781-1840) in 1837. It is defined over the space of all non-negative integers. Since this set is countably infinite in size it is impossible to write all the numbers down that would define the distribution. The Poisson distribution is therefore defined as
 
 $$
 P\left(k|\mu\right)=\frac{\mu^{k}}{k!}\exp\left(-\mu\right).\label{eq:poissonDist}
 $$
 
-where $k$ is any integer from $0$ to $\infty$, and $\mu$ is a parameter of the distribution. In these notes we place $\mu$ on the right of the conditioning bar to indicate that it is a parameter. Note that in [@Bertsekas:data92] a slightly different notation is used. To work out the probability of a particular value, $k$, in a Poisson distribution with a particular parameter, $\mu$, we simply substitute the parameter and the value $n$ into (\ref{eq:poissonDist}). For example, with $\mu=2$ we can start filling a table (Table \ref{cap:poissonTable}).
+where $k$ is any integer from $0$ to $\infty$, and $\mu$ is a parameter of the distribution. In these notes we place $\mu$ on the right of the conditioning bar to indicate that it is a parameter. Note that in [@Bertsekas:data92] a slightly different notation is used. To work out the probability of a particular value, $k$, in a Poisson distribution with a particular parameter, $\mu$, we simply substitute the parameter and the value $n$ into (\ref{eq:poissonDist}). For example, with $\mu=2$ we can start filling a table (Table 5).}
+
+\notes{| $k$ | 0 | 1 | 2 | $\dots$ |
+| --- | --- | --- | --- | --- |
+| $P\left(k\right)$ | 0.135 | 0.271 | 0.271 | $\dots$ |}
+
+\notes{Table 5: Some values for the Poisson distribution with $\mu=2$.
 As we mentioned in Section\  \ref{sec:expectations}, the expectations under a distribution are important for summarising the distributions characteristics. Expectations of distributions that take the form of a function can also be computed. Typically we expect the resulting expectation to be a function of the distributions parameters. In the Examples section at the end of this chapter we compute the mean of a Poisson distribution.}
 
 \notes{\section{Continuous Variables}}
 
-\notes{So far we have discussed a value for discrete values of $x$ or $y$. We now turn to a continuous models. First though we introduce the probability distribution's sister, the *probability density function* (PDF). In the discrete case, we defined probability distributions over a discrete number of states. However, if we wish to model a continuous value, such as the height of a computer science student, how do we represent it as a probability distribution? One way would be to `discretise' the continuous value by splitting it into discrete regions. We effectively did this in the example in Figure\  \ref{cap:aJointDistribution}. So, for our height example, we could model the probability that your height was between $1.6\textrm{m}$ and $1.7\textrm{m}$, or alternatively we could ask what is the probability that you are over $1.8\textrm{m}$ given that you are a computer scientist? However, remodelling for each of these questions would be rather tedious. It would be more convenient if we could develop a representation which could answer *any*question we chose to ask about a computer scientist's height. This is what a probability density function represents. It does not represent probabilities directly, but from it they may be derived.}
+\notes{So far we have discussed a value for discrete values of $x$ or $y$. We now turn to a continuous models. First though we introduce the probability distribution's sister, the *probability density function* (PDF). In the discrete case, we defined probability distributions over a discrete number of states. However, if we wish to model a continuous value, such as the height of a computer science student, how do we represent it as a probability distribution? One way would be to `discretise' the continuous value by splitting it into discrete regions. We effectively did this in the example in Figure\  \ref{cap:aJointDistribution}. So, for our height example, we could model the probability that your height was between $1.6\textrm{m}$ and $1.7\textrm{m}$, or alternatively we could ask what is the probability that you are over $1.8\textrm{m}$ given that you are a computer scientist? However, remodelling for each of these questions would be rather tedious. It would be more convenient if we could develop a representation which could answer *any* question we chose to ask about a computer scientist's height. This is what a probability density function represents. It does not represent probabilities directly, but from it they may be derived.}
 
-\figure{\includepng{\diagramsDir/npa/pdfOfHeight}{60%}}{A Gaussian PDF representing heights of computer scientists.}{cap:heightPDF}
+\notes{\figure{\includepng{\diagramsDir/npa/pdfOfHeight}{60%}}{A Gaussian PDF representing heights of computer scientists.}{cap:heightPDF}}
 
 \notes{We represent a probability density function with a small $p\left(\cdot\right)$ to differentiate it from a probability distribution which we have denoted with a large $P\left(\cdot\right)$. We define it to be a positive function whose integral over the region of interest is one. One example is the Gaussian, shown above to represent a model of a computer science student's height. We can query the distribution by integrating over regions of it. If we wish to ask the question `What is the probability that a computer science student is over $2\textrm{m}$ tall?' The answer, which we denote $P\left(y>2\right)$ is given by integrating from 2 to $\infty$. Since the total area under the curve is always one, and the function is always positive, the answer will always be less than 1 and greater than 0. This fulfils our definition of probabilities. The answer to the inverse question will be $1-P\left(y>2\right)$. Note that this implies that the probability of a student being exactly $2\textrm{m}$ tall is zero. This may seem odd, but is a consequence of querying the system in the limit as a region tends to zero.
 \footnote{In what follows we shall use the word distribution to refer to both discrete probabilities and continuous probability density functions.}}
@@ -192,7 +221,7 @@ $$
 p\left(y|x\right)=\frac{p\left(x|y\right)p\left(y\right)}{p\left(x\right)}
 $$
 
-where $p\left(x,y\right)=p\left(x|y\right)p\left(y\right)$ and for continuous variables $p\left(x\right)=\int p\left(x,y\right)dy$. Here the integral is over the region for which our PDF for $y$ is defined (*e.g.*all real numbers or all positive real numbers). Additionally we may mix discrete and continuous variables. If, for example $y$ is discrete and $x$ is continuous, then we may write
+where $p\left(x,y\right)=p\left(x|y\right)p\left(y\right)$ and for continuous variables $p\left(x\right)=\int p\left(x,y\right)dy$. Here the integral is over the region for which our PDF for $y$ is defined (*e.g.* all real numbers or all positive real numbers). Additionally we may mix discrete and continuous variables. If, for example $y$ is discrete and $x$ is continuous, then we may write
 
 $$
 P\left(y|x\right)=\frac{p\left(x|y\right)P\left(y\right)}{p\left(x\right)}.
@@ -223,7 +252,7 @@ $$
 To complete the distribution we need the probability that $x>y$ (which is the other possibility). This is easy to compute because we know the distribution must be normalised, $P\left(x>y\right)=1-P\left(x<y\right)$.
 In Figure\  \ref{cap:heightPDF} we give an example of a cumulative distribution function. We show the CDF associated with the PDF of the computer science students' height.}
 
-\figure{\includepng{\diagramsDir/npa/cdfOfHeight}{60%}}{The cumulative distribution function (CDF) for the heights of computer science students. The thick curve gives the CDF and the thinner curve the associated PDF.}{cdfOfHeight}
+\notes{\figure{\includepng{\diagramsDir/npa/cdfOfHeight}{60%}}{The cumulative distribution function (CDF) for the heights of computer science students. The thick curve gives the CDF and the thinner curve the associated PDF.}{cdfOfHeight}}
 
 \notes{Finally, we note that since the cumulative density function is the integral of the probability density function the PDF can be recovered from the CDF through differentiation.}
 
@@ -241,7 +270,7 @@ $$
 P\left(k\right)=\lim_{S\rightarrow\infty}\frac{s_{k}}{S}
 $$
 
-where we have now used $S$ (instead of $N$) as the total number of samples or trials from a system and $s_{k}$ is the number that have state $k$. When we make *sample based approximations*we hope that $S$ is `large enough' such that it is a good approximation to say
+where we have now used $S$ (instead of $N$) as the total number of samples or trials from a system and $s_{k}$ is the number that have state $k$. When we make *sample based approximations* we hope that $S$ is `large enough' such that it is a good approximation to say
 
 $$
 \left\langle f\left(k\right)\right\rangle _{P\left(k\right)}\approx\sum_{k}f\left(k\right)\frac{s_{k}}{S}.
@@ -265,7 +294,7 @@ $$
 \left\langle f\left(k\right)\right\rangle _{P\left(k\right)}\approx\frac{1}{S}\sum_{i=1}^{S}f\left(k_{i}\right).
 $$
 
-Some well know special cases of this include the *sample mean,*often denoted by $\bar{k}$, and computed as
+Some well know special cases of this include the *sample mean,* often denoted by $\bar{k}$, and computed as
 
 $$
 \bar{k}=\frac{1}{S}\sum_{i=1}^{S}k_{i},
@@ -288,7 +317,7 @@ $$
 
 where $x_{i}$ are independently obtained samples from the distribution $p\left(x\right)$.
 \footnote{How large $S$ need be is dependent on both the function whose expectation we are estimating and the distribution under which we are taking the expectation.}
-The approximation gets better for increasing $S$ and worse if the samples from $P\left(k\right)$ are *not*independent.}
+The approximation gets better for increasing $S$ and worse if the samples from $P\left(k\right)$ are *not* independent.}
 
 \notes{\paragraph{Sample Means for Student Heights}}
 
@@ -310,7 +339,7 @@ $$
 
 \notes{## Examples}
 
-\notes{1. Compute the mean of the Poisson distribution, *i.e.*the expectation of $k$ under the distribution $P\left(k|\mu\right)=\frac{\mu^{k}}{k!}e^{-\mu}$.
+\notes{1. Compute the mean of the Poisson distribution, *i.e.* the expectation of $k$ under the distribution $P\left(k|\mu\right)=\frac{\mu^{k}}{k!}e^{-\mu}$.
   
   *The variance of a Poisson is an exercise in Tutorial Sheet 1.*}
 

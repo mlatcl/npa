@@ -8,8 +8,8 @@ Jackson, and ALOHA).
 Lecture notes and slides are regenerated from `lectureNotes.lyx` and
 `lectureSlides.lyx` by `python3 scripts/convert/run.py`. Generated snippets
 live in `snippets/_npa/generated/{notes,slides}/`. Each `_lamd/*.md` lecture
-includes both, so notes stay complete and slides come from the A4 FoilTeX deck
-(split roughly two Reveal slides per original foil). See
+includes both, so notes stay complete and slides come from the FoilTeX deck,
+with each foil split into as many slides as it needs. See
 `scripts/convert/README.md`.
 
 Handwritten drafts remain in `snippets/_npa/includes/` until the conversion is
@@ -58,9 +58,10 @@ M/M/1 simulator are in `python/npa_plots.py`.
 
 ## Diagrams
 
-Historic EPS/PDF figures used by converted lectures are rasterized to
-`slides/diagrams/npa/` with Ghostscript (`png16m`). Remaining FIG/EPS files
-can use the same route. Generated plots from central snippets write under
+Historic EPS figures used by converted lectures are rasterized to
+`slides/diagrams/npa/` by `scripts/convert/figures.py`, which draws past the
+declared bounding box and trims to the ink. Remaining EPS files can use the
+same route. Generated plots from central snippets write under
 `slides/diagrams/ml/` and `slides/diagrams/mlai/` at compile time.
 
 ## Notebook smoke tests
